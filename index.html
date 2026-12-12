@@ -751,11 +751,7 @@ const icon=id=>`<svg class="c-ico" viewBox="0 0 24 24" width="18" height="18" fi
 function renderNav(){
   const item=id=>{const p=PAGES[id];return `<a href="${hashFor({page:id,tab:null})}" data-page="${id}" class="c-nav-item"><span class="c-nav-ico">${icon(id)}</span><span>${esc(p.title)}</span></a>`};
   $('cSide').innerHTML=`<a href="${hashFor({page:'home'})}" data-page="home" class="c-nav-item c-nav-home"><span class="c-nav-ico">${icon('home')}</span><span>서비스 개요</span></a>`+
-    MENU.map(g=>`<div class="c-nav-group"><div class="c-nav-label"><b>${g.group}</b><span>${esc(g.label)}</span></div>${g.subs?g.subs.map(x=>`<div class="c-nav-sublabel">${esc(x.label)}</div>${x.items.map(item).join('')}`).join(''):g.items.map(item).join('')}</div>`).join('')+
-    `<div class="c-nav-foot">
-      <a href="seoul-bike-pulse-unified-v2.html?from=${encodeURIComponent(hereFile()+'#page=home')}#view=overview" class="c-nav-sub">원본 대시보드 (이하림 님) ↗</a>
-      <a href="seoul-bike-pulse-jinkeun.html" class="c-nav-sub">이전 버전 (ver1·ver2) ↗</a>
-    </div>`;
+    MENU.map(g=>`<div class="c-nav-group"><div class="c-nav-label"><b>${g.group}</b><span>${esc(g.label)}</span></div>${g.subs?g.subs.map(x=>`<div class="c-nav-sublabel">${esc(x.label)}</div>${x.items.map(item).join('')}`).join(''):g.items.map(item).join('')}</div>`).join('');
 }
 function syncNav(){
   document.querySelectorAll('.c-nav-item').forEach(a=>{

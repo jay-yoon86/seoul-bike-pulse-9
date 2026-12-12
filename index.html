@@ -361,6 +361,14 @@ a.c-rank-row:hover{background:var(--c-muted-bg)}
 .c-ai-set .c-ai-remember input{width:auto;margin:0}
 .c-ai-msg ul{margin:4px 0;padding-left:18px}
 
+/* 트럭 재배치 → v2 두 화면 바로가기 */
+.c-jump{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.c-jump a{display:grid;gap:3px;padding:12px 14px;border:1px solid var(--c-line);border-radius:12px;background:#fff;text-decoration:none;color:inherit}
+.c-jump a:hover{border-color:#235c9b}
+.c-jump b{color:#235c9b}
+.c-jump span{font-size:12px;color:#64768b}
+@media(max-width:760px){.c-jump{grid-template-columns:1fr}}
+
 .ax-page{display:grid;gap:14px;color:var(--pulse-text,#24354b)}.ax-page[hidden]{display:none!important}.ax-page .panel{margin:0;padding:18px;min-width:0}.ax-page h2{font-size:18px;margin:0 0 7px;letter-spacing:-.035em}.ax-page h3{font-size:14px;margin:12px 0 7px}.ax-page p{margin:4px 0;line-height:1.65}.ax-hero{border-top:4px solid #2c6a83!important}.ax-eyebrow{font-size:11px;letter-spacing:.09em;font-weight:750;color:#39778b;margin-bottom:7px}.ax-hero h2{font-size:24px}.ax-flow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px;font-size:12px;color:#5e6d7f}.ax-flow b{background:#e8f3f5;color:#285d72;border-radius:5px;padding:4px 8px}.ax-link{display:inline-block;margin-top:9px;color:#326985;font-size:12px}.ax-filter{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.ax-filter label,.ax-heading label{display:grid;gap:4px;font-size:11px;color:#65758b;font-weight:650}.ax-page select,.ax-page input:not([type=range]),.ax-page button{font:inherit;font-size:12px;border:1px solid #ccd8e1;border-radius:6px;background:#fff;color:#25374c;padding:6px 9px;min-width:0}.ax-page button{cursor:pointer}.ax-page button:hover{background:#edf5f8}.ax-page button:focus-visible,.ax-page input:focus-visible,.ax-page select:focus-visible{outline:2px solid #317e9c;outline-offset:2px}.ax-status,.ax-sub{font-size:12px;color:#64748b}.ax-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}.ax-kpi{border:1px solid #dce5eb;border-radius:8px;background:white;padding:12px;min-width:0}.ax-kpi span{display:block;font-size:11px;color:#63758a}.ax-kpi strong{display:block;font-size:23px;letter-spacing:-.05em;margin:5px 0;color:#243a51;font-variant-numeric:tabular-nums}.ax-kpi small{display:block;font-size:11px;color:#62748b;line-height:1.4}.ax-insight{border-left:4px solid #438d82!important;background:#f4faf8!important;padding:12px 15px!important;border-radius:7px;line-height:1.6;font-size:13px}.ax-insight strong{color:#215c56}.ax-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.ax-two>*{min-width:0}.ax-heading{display:flex;gap:9px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}.ax-heading>div{flex:1 1 260px}.ax-table{overflow:auto;max-width:100%;margin-top:8px}.ax-scroll{max-height:340px}.ax-page table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}.ax-page th,.ax-page td{text-align:right;padding:7px 8px;border-bottom:1px solid #e2e8ee;vertical-align:middle}.ax-page th{position:sticky;top:0;background:#f2f6fa;color:#536479;font-size:11px;z-index:1}.ax-page th:first-child,.ax-page td:first-child{text-align:left}.ax-page tr.ax-selected td{background:#e9f4f5}.ax-page .ax-cell{border:0;padding:2px 0;color:#286781;background:transparent;font-weight:650;text-align:left}.ax-page .ax-cell:hover{text-decoration:underline}.ax-chart svg,.ax-geomap svg{display:block;width:100%;height:auto}.ax-geomap{background:#f4f8f9;border:1px solid #dce5eb;border-radius:8px;overflow:hidden}.ax-heat-wrap{overflow:auto}.ax-heat{display:grid;grid-template-columns:34px repeat(24,minmax(22px,1fr));gap:2px;min-width:610px;font-size:10px;align-items:center}.ax-heat span{text-align:center;color:#586d80}.ax-heat button{height:25px;padding:0!important;border:0!important;border-radius:3px!important;font-size:9px!important;min-width:0;font-variant-numeric:tabular-nums}.ax-heat button.ax-selected{outline:2px solid #203f60;outline-offset:0;z-index:1}.ax-cal{max-height:365px}.ax-bar{display:grid;grid-template-columns:66px 1fr 70px;gap:8px;align-items:center;margin:9px 0;font-size:12px}.ax-track{height:16px;background:#e9eff3;border-radius:4px;overflow:hidden}.ax-track b{display:block;height:100%;background:#468d83}.ax-stack{display:flex;overflow:hidden;border-radius:5px;height:24px;background:#e8edf1;margin:10px 0}.ax-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:#64748b;margin-top:8px}.ax-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.ax-time{display:flex;align-items:center;gap:8px;margin:12px 0}.ax-time input{flex:1;accent-color:#397c92}.ax-time b{min-width:46px;font-variant-numeric:tabular-nums}.ax-page .ax-chart text,.ax-page .ax-geomap text{font-family:system-ui,sans-serif;fill:#42576d}.ax-page svg [role=button]{cursor:pointer}.ax-page svg [role=button]:focus{outline:2px solid #397c92}.ax-page .ax-muted{color:#687b8f;font-size:12px}.ax-page .ax-kpis:empty,.ax-page .ax-insight:empty{display:none}.ax-page .ax-highlight{color:#9b5145;font-weight:700}@media(max-width:1050px){.ax-two{grid-template-columns:1fr}}@media(max-width:550px){.ax-page .panel{padding:12px}.ax-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ax-kpi strong{font-size:20px}.ax-hero h2{font-size:20px}}
 
 /* AX operations views only: no horizontal scrolling, no omitted metrics. */
@@ -731,6 +739,8 @@ function readHash(){
 /* ---------- 메뉴 아이콘: 하나의 선 아이콘 세트 (24×24, 선 1.8, 둥근 끝) ---------- */
 const ICON_PATHS={
   'home':'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+  'ops-hubdx':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',   // 역권(조준)
+  'ops-control':'<rect x="3.5" y="4" width="17" height="13" rx="1.5"/><path d="M8 20.5h8M12 17v3.5M7 13l3-3 2.5 2 4.5-4.5"/>',   // 관제 모니터
   'ops-rebal':'<path d="M2.5 6.5h11v9h-11z"/><path d="M13.5 9.5h4l3.5 3.5v2.5h-7.5"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
   'ops-priority':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
   'ops-tower':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l5.5-5.5"/><circle cx="12" cy="12" r="1"/>',   // 관제(레이더)
@@ -1523,7 +1533,7 @@ register('ops-status',{group:'PERFORMANCE',title:'KPI 현황',icon:'▦',scopes:
     }else{
       const st=await stationValues('peakzero',d0,d1);
       const rows=[...st].filter(s=>s.a[0]>=5).sort((a,b)=>(b.a[1]-a.a[1])||(b.value-a.value)).slice(0,10);
-      act=panel('조치 필요 대여소 · 피크 0대 시간',rankBars(rows.map(s=>({label:s.label,sub:s.sub||'',value:s.a[1],href:hashFor({page:'ops-rebal',tab:null,station:s.id})})),{fmtv:v=>fmt(v)+'시간',limit:10,color:COL.bad}),
+      act=panel('조치 필요 대여소 · 피크 0대 시간',rankBars(rows.map(s=>({label:s.label,sub:s.sub||'',value:s.a[1],href:hashFor({page:'ops-control',tab:null,station:s.id})})),{fmtv:v=>fmt(v)+'시간',limit:10,color:COL.bad}),
         {tip:'조치 필요 대여소|평일 출퇴근 피크(07~09·17~19시)에 0대였던 정시 수가 많은 순이에요. 누르면 그 대여소의 트럭 재배치 화면(지도·공급 후보)으로 이동해요.'});
     }
     if(!alive())return;
@@ -1534,7 +1544,7 @@ register('ops-status',{group:'PERFORMANCE',title:'KPI 현황',icon:'▦',scopes:
       {type:'focus',t:`목표 미달 KPI ${K.filter(miss).length+(lostDay(k)>lostDay(kb)*(1-TARGET.lost)?1:0)}개`,d:'카드 위 빨간 선이 미달, 초록 선이 달성이에요. 막대의 검은 눈금이 목표예요.'},
       topHour&&{type:'focus',t:`0대율 최고 ${topHour.h}시 (${pct(topHour.v)})`,d:'이 시간 1~2시간 전에 트럭 보충을 끝내야 해요.'},
       miss(K[0])&&{type:'action',t:'피크 전 사전 보충',d:'K1 미달 → 왼쪽 목록 상위 지역부터 06시·16시 보충 배차.',href:hashFor({page:'ops-rebal',tab:null}),link:'트럭 재배치'},
-      miss(K[1])&&{type:'action',t:'0대 후 1시간 내 대응',d:'K3 미달 → 0대 알림 후 가까운 공급 후보에서 옮기는 동선으로.',href:hashFor({page:'ops-rebal',tab:null}),link:'공급 후보 지도'},
+      miss(K[1])&&{type:'action',t:'0대 후 1시간 내 대응',d:'K3 미달 → 0대 알림 후 가까운 공급 후보에서 옮기는 동선으로.',href:hashFor({page:'ops-control',tab:null}),link:'공급 후보 지도'},
       miss(K[2])&&{type:'action',t:'대체 대여소 확보',d:'K4 미달 → 반납 유도로 인근 대여소 재고를 채워 걸어갈 대안을 만들어요.',href:hashFor({page:'ops-return',tab:null}),link:'반납 포인트'},
       !K.some(miss)&&{type:'action',t:'인력 감축 검토',d:'KPI가 목표 안이면 재배치 인원을 줄일 여지가 있어요.',href:hashFor({page:'ops-crew',tab:null}),link:'날씨·계절별 인력 배치'}];
     // 기대 효과 3 시나리오 (중간 피드백: 비즈니스 가치 정량화)
@@ -1628,7 +1638,7 @@ function axShow(pane,body){
 let axHubLast=null;   // 트럭 재배치 ① 단계에서 마지막으로 보여 준 역권
 document.getElementById('axHubPane')?.addEventListener('click',()=>setTimeout(()=>{
   const v=+document.getElementById('axHub').value;
-  if(S.page==='ops-rebal'&&Number.isFinite(v)&&v!==axHubLast){axHubLast=v;S.scope='hub';S.hub=v;go({station:null})}
+  if(S.page==='ops-hubdx'&&Number.isFinite(v)&&v!==axHubLast){axHubLast=v;S.scope='hub';S.hub=v;go({station:null})}
 },60));
 function axPeriodChanged(){const k=JKP.from+'-'+JKP.to;const ch=axPeriod&&axPeriod!==k;axPeriod=k;return ch}
 /* '대체 불가 역권 보충'은 트럭 재배치 화면 ① 단계로 합침. 예전 링크는 트럭 재배치로 보낸다 */
@@ -1636,21 +1646,39 @@ register('ops-priority',{group:'OPERATION',title:'트럭 재배치',icon:'⌖',s
   async render(){location.replace(hashFor({page:'ops-rebal',tab:null}))}});
 register('ops-rebal',{group:'OPERATION',title:'트럭 재배치',icon:'⌖',scopes:['gu','hub'],biz:[BIZ.bal],
   basis:[['재고 회복','an-recover','where']],
-  desc:'① 15개 역권을 수요와 500m 대체 불가율로 비교해 먼저 채울 역권을 고르고, ② 우선 점검 대여소를 고르고, 부족이 반복되는 요일·시간과 그 시각 주변 재고(공급 후보)를 지도로 확인해요. 이하림 님 AX 개선판 화면을 콘솔 기간·범위에 맞춰 옮겼어요.',
+  desc:'선택 범위의 트럭 재배치 물량·피크 무재고·우선 보충 대여소를 요약하고 제언을 보여 줘요. 어느 역권부터 채울지는 「역권 운영 진단」, 대여소·시각별 보충 계획과 실행 관리는 「재고·재배치 관제」에서 이어 봐요.',
   async render(body,alive){
-    body.innerHTML='';axShow('axMapPane',body);axShow('axHubPane',body);   // ① 어느 역권부터 → ② 어느 대여소·몇 시에
-    const note=body.innerHTML;
-    rebalSummary(alive).then(html=>{if(alive()&&html)body.innerHTML=note+html}).catch(console.error);
+    const go2=`<div class="c-jump">
+      <a href="${hashFor({page:'ops-hubdx',tab:null})}"><b>① 역권 운영 진단 →</b><span>15개 역권을 수요·500m 대체 불가율로 비교해 먼저 채울 역권을 골라요.</span></a>
+      <a href="${hashFor({page:'ops-control',tab:null})}"><b>② 재고·재배치 관제 →</b><span>실시간 현황판 · 공급 후보 지도 · 재배치 실행 관리 · AX 사전 예측</span></a></div>`;
+    body.innerHTML=go2+'<div class="c-loading">요약을 계산하는 중…</div>';
+    const html=await rebalSummary(alive);if(alive())body.innerHTML=go2+html;
+  }});
+/* 연우 님 v2: 역권 운영 진단 (별도 메뉴) */
+register('ops-hubdx',{group:'OPERATION',title:'역권 운영 진단',icon:'◎',scopes:['hub'],biz:[BIZ.bal],
+  basis:[['대체 접근성','an-access','where']],
+  desc:'15개 역권을 수요와 500m 대체 불가율로 비교해 먼저 채울 역권을 고르고, 공급 부족의 공간 범위·시간대별 흐름·대여소별 개입 우선순위·성과 검증 기준을 봐요. 연우 님 v2(이하림 님 AX 개선판 기반) 화면을 콘솔 기간·역권에 맞춰 옮겼어요.',
+  async render(body){
+    body.innerHTML='';axShow('axHubPane',body);
+    const changed=axPeriodChanged();
+    AX.open('axhub',new URLSearchParams());
+    if(changed)AX.refresh();
+    AX.hubSelect(S.hub);
+    setTimeout(()=>{const v=+document.getElementById('axHub')?.value;axHubLast=Number.isFinite(v)?v:null},0);
+  }});
+/* 연우 님 v2: 재고·재배치 관제 (별도 메뉴) */
+register('ops-control',{group:'OPERATION',title:'재고·재배치 관제',icon:'▦',scopes:['gu','hub'],biz:[BIZ.bal],
+  basis:[['재고·무재고','an-stock','when']],
+  desc:'실시간 운영 현황판으로 0대·1~4대 대여소를 보고, 우선 점검 대여소의 반복 부족 요일·시간과 그 시각 주변 재고(공급 후보)를 지도로 확인해요. 재배치 실행 관리(작업 CSV)와 AX 기반 사전 예측(1~2시간 후 부족 위험)까지 이어져요. 연우 님 v2 화면이에요.',
+  async render(body){
+    body.innerHTML='';axShow('axMapPane',body);
     const changed=axPeriodChanged();
     const ci=cityMeta.hubs.findIndex(h=>h[0]===hubData.hubs[S.hub][0]);
     const area=S.scope==='hub'?'h'+ci:'d'+GU[S.gu];
     const p=new URLSearchParams({area});if(S.station)p.set('station',S.station);
     const el=document.getElementById('axMapDate');if(el){el.min=hDates[0];el.max=hDates[LAST]}
-    AX.open('axhub',new URLSearchParams());
     AX.open('axmap',p);
     if(changed)AX.refresh();
-    if(S.scope==='hub')AX.hubSelect(S.hub);
-    setTimeout(()=>{const v=+document.getElementById('axHub')?.value;axHubLast=Number.isFinite(v)?v:null},0);
   }});
 
 /* 트럭 재배치 요약: 물량(위치 변경 유입 추정) · 피크 0대 · 우선 보충 대여소 + 제언 */
@@ -1666,13 +1694,13 @@ async function rebalSummary(alive){
     ${card('피크 무재고율',pct(ratio(pk[1],pk[0])),{tip:M.peakzero.tip})}
     ${card('1시간 내 미회복률',pct(M.unrec.val(a)),{tip:M.unrec.tip})}
     ${card('우선 보충 대여소',top.length+'곳',{sub:'피크 0대 상위',tip:'우선 보충 대여소|평일 출퇴근 피크에 0대였던 시간이 가장 많은 대여소예요.'})}</div>`;
-  const list=rankBars(top.map(s=>({label:s.label,value:s.a[1],href:hashFor({station:s.id})})),{fmtv:v=>fmt(v)+'시간',limit:5,color:COL.bad});
+  const list=rankBars(top.map(s=>({label:s.label,value:s.a[1],href:hashFor({page:'ops-control',tab:null,station:s.id})})),{fmtv:v=>fmt(v)+'시간',limit:5,color:COL.bad});
   const items=[
     {type:'focus',t:'트럭 재배치가 원가 절감 1순위',d:'재배치 절감 가능 비용 연 21.7억(인건비 14.5억 + 차량비 7.2억, 팀 추정).'},
-    top[0]&&{type:'action',t:`${esc(top[0].label)} 먼저 보충`,d:`피크 0대 ${fmt(top[0].a[1])}시간. 이름을 누르면 아래 지도에서 주변 공급 후보를 볼 수 있어요.`},
+    top[0]&&{type:'action',t:`${esc(top[0].label)} 먼저 보충`,d:`피크 0대 ${fmt(top[0].a[1])}시간. 이름을 누르면 재고·재배치 관제 지도에서 주변 공급 후보를 볼 수 있어요.`},
     peakH&&{type:'action',t:`${Math.max(0,peakH.h-2)}시까지 배차 완료`,d:`0대율이 가장 높은 시간은 ${peakH.h}시(${pct(peakH.v)})예요. 그 2시간 전에 보충을 끝내요.`},
     {type:'action',t:'트럭 대신 시민 반납으로',d:'쏠림 대여소의 반납을 인근 부족 대여소로 돌리면 트럭 물량이 줄어요.',href:hashFor({page:'ops-return',tab:null}),link:'반납 포인트'}];
-  return cards+withAction(panel('우선 보충 대여소 · 피크 0대 시간',list,{tip:'우선 보충|누르면 아래 재배치 지도가 그 대여소로 바뀌어요.'}),items);
+  return cards+withAction(panel('우선 보충 대여소 · 피크 0대 시간',list,{tip:'우선 보충|누르면 재고·재배치 관제 화면이 그 대여소로 열려요.'}),items);
 }
 
 /* ---------- 반납 포인트 ---------- */
@@ -1801,7 +1829,7 @@ register('ops-tower',{group:'OPERATION',title:'운영 종합 현황',icon:'◉',
         const a=e.target.closest('a[href^="Seoul_Bike_Pulse_Operations_v2.html"]');if(!a)return;
         e.preventDefault();
         const q=new URLSearchParams(a.getAttribute('href').split('#')[1]||''),gu=GU.indexOf((q.get('area')||'').replace(/^d/,''));
-        location.hash=hashFor({page:'ops-rebal',tab:null,...(gu>0?{scope:'gu',gu}:{}),station:q.get('station')||null});
+        location.hash=hashFor({page:'ops-control',tab:null,...(gu>0?{scope:'gu',gu}:{}),station:q.get('station')||null});
       });
     });
   }});
@@ -1859,8 +1887,8 @@ register('ops-corp',{group:'OPERATION',title:'기업 통근권',icon:'▣',scope
  * ============================================================ */
 MENU.push(
   {group:'PERFORMANCE',label:'성과 관리',items:['ops-status']},   // 목표 대비 달성도: 운영·매출 양쪽 성과를 보는 그룹
-  {group:'OPERATION',label:'운영',items:['ops-tower','ops-rebal','ops-return','ops-crew','ops-corp'],
-   subs:[{label:'운영 관제',items:['ops-tower']},
+  {group:'OPERATION',label:'운영',items:['ops-tower','ops-hubdx','ops-control','ops-rebal','ops-return','ops-crew','ops-corp'],
+   subs:[{label:'운영 관제',items:['ops-tower','ops-hubdx','ops-control']},
               {label:'운영 리소스 개선',items:['ops-rebal','ops-return','ops-crew']},   // 기존 원가(트럭·인력) 절감
          {label:'신규 매출 창출',items:['ops-corp']}]},
   {group:'ANALYSIS',label:'분석',items:['an-rides','an-stock','an-recover','an-access','an-moves','an-weather','an-dict']});
@@ -1869,6 +1897,8 @@ MENU.push(
 const PURPOSE={
   'home':['따릉이 운영 적자(2024년 127억 원, 2025년 176억 원 보도 기준)가 확대되는 가운데, 운영팀이 적자 축소 방안을 보고하려면 문제(페인포인트)·사업 대안·실행 수단을 하나의 흐름으로 제시해야 함.','원가 절감 효과가 가장 큰 트럭 재배치부터 신규 수익원(기업권)까지 과제별 실행 화면을 연결하여, 보고 대상자가 문제 → 대안 → 실행 경로를 한눈에 파악하도록 함.'],
   'ops-tower':['자치구·대여소별 재고 부족이 언제 어디서 생길지 미리 보고, 우선 대응 대상과 공급지를 한 흐름으로 정할 운영 관제 화면이 필요함.','서울 전체·자치구 단위로 현재 0대·1~4대·예측 고위험 대여소를 파악하고, 공급지 매칭과 재배치 작업 관리(후보 등록 → 승인 → 배정 → 완료)를 한 화면에서 운영함.'],
+  'ops-hubdx':['트럭·인력이 한정되어 있어 15개 역권 중 어디부터 채울지 데이터로 정해야 함.','수요가 크고 500m 내 대체가 어려운 역권을 우선순위로 확정하고, 그 역권의 부족 범위·시간대·대여소를 진단함.'],
+  'ops-control':['부족 대여소를 발견해도 언제·어디서 몇 대를 옮길지, 작업이 실제로 끝났는지를 한 화면에서 관리하기 어려움.','현재 0대·경보 대여소와 1~2시간 후 부족 위험을 보고, 공급 후보 매칭 → 재배치 실행 관리까지 이어 피크 무재고율(K1)·1시간 내 미회복률(K3)을 낮춤.'],
   'ops-rebal':['트럭 재배치는 절감 가능한 운영 원가(연 21.7억 원: 인건비 14.5억·차량비 7.2억, 팀 추정)의 최대 비중을 차지하나, 트럭·인력은 한정되어 있고 어느 역권·대여소를 언제 채울지가 현장 경험에 의존하고 있음.','수요가 크고 500m 내 대체가 어려운 역권부터 우선 보충 대여소와 배차 시점을 데이터로 확정하여, 트럭 운행량 증가 없이 피크 무재고율(K1) 20%, 500m 대체 불가율(K4) 10%를 2025년 대비 감축함.'],
   'ops-return':['출퇴근 시간대 반납 쏠림(반납 막힘 연 약 350만 회, 팀 시뮬레이션)이 특정 대여소에 집중되어, 이를 해소하기 위한 트럭 재배치 수요가 반복적으로 발생함.','앱 추천과 반납 포인트(건당 150원)로 쏠림 반납을 인근 부족 대여소로 분산하여, 트럭 재배치 물량과 무재고 시간을 동시에 감축함.'],
   'ops-crew':['이용 수요는 계절·날씨에 따라 월별 최대 2.4배까지 변동하나, 재배치 인력은 연중 고정 운영되어 비수기 인건비 낭비가 발생함.','요일·날씨 유형별 권장 인원 기준을 수립하여 동절기·악천후 시 인력을 감축하고, 감축분은 시민 반납 경로 유도로 보완하여 인건비를 절감함.'],

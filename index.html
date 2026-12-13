@@ -1,6 +1,3 @@
-
-
-
 <!doctype html>
 <html lang="ko">
 <head>
@@ -2737,6 +2734,10 @@ const PURPOSE={
  *       키는 이 브라우저에만 보관(기본: 탭을 닫으면 지워짐, 선택 시 이 브라우저에 기억)하고 api.anthropic.com 으로만 보낸다.
  */
 const AS={open:false,busy:false,history:[]};
+/* 팀 공용 AI 중계 서버(Cloudflare Worker, jinkeun/claude-proxy/worker.js). 키는 Worker에만 있고 이 페이지에는 없다.
+ * 주소를 넣으면 방문자 누구나 개인 키 없이 Google Gemini 답변을 받는다(Worker의 GEMINI_API_KEY 소유자 Google 계정 기준). 비워 두면 내장 응답.
+ * 개인 Claude API 키를 ⚙에 넣은 사람은 그 키로 Claude가 답한다. */
+const AI_PROXY='';
 /* 비정형 슬라임: 같은 구조(M + C 7개)의 윤곽 3개를 오가며 꿀렁임 */
 const SLIME=[
   'M50 14C68 13 84 26 86 45C88 62 82 74 86 84C88 92 74 94 64 90C56 87 50 92 40 91C26 90 14 84 14 66C14 50 20 40 26 30C32 20 40 15 50 14Z',
@@ -2762,9 +2763,9 @@ function assistantMount(){
       <header><div><b>운영 어시스턴트</b><span id="aiMode"></span></div>
         <div><button class="c-ai-x" id="aiSet" aria-label="설정" title="LLM 연결 설정">⚙</button><button class="c-ai-x" id="aiClose" aria-label="닫기">✕</button></div></header>
       <div class="c-ai-set" id="aiSetBox" hidden>
-        <label>Claude API 키<input type="password" id="aiKey" placeholder="sk-ant-api…" autocomplete="off"></label>
+        <label>개인 Claude API 키 (선택)<input type="password" id="aiKey" placeholder="sk-ant-api…" autocomplete="off"></label>
         <label class="c-ai-remember"><input type="checkbox" id="aiKeyKeep"> 이 브라우저에 기억 (공용 PC에서는 끄기)</label>
-        <p>키를 넣으면 지금 화면의 범위·기간·KPI와 팀 사업 자료를 근거로 Claude(Opus 5.5)가 대화형으로 답해요. 키는 이 브라우저에만 저장되고 Anthropic API로만 전송돼요. 키는 Claude Console(platform.claude.com)에서 만들며, 사용량만큼 API 요금이 나가요. 비워 두면 내장 응답으로 동작해요.</p>
+        <p>지금 화면의 범위·기간·KPI와 팀 사업 자료를 근거로 AI가 대화형으로 답해요. ${AI_PROXY?'키 없이도 팀 공용 연결(Google Gemini)로 답해요. 개인 Claude API 키를 넣으면 Claude(Opus 5.5)가 답하고 사용량도 그 키에 잡혀요.':'Claude API 키를 넣으면 Claude(Opus 5.5)가 답하고, 비워 두면 내장 응답으로 동작해요.'} 개인 키는 이 브라우저에만 저장되고 Anthropic API로만 전송돼요.</p>
         <div><button class="c-btn" id="aiKeyClear">지우기</button><button class="c-btn c-btn-primary" id="aiKeySave">저장</button></div>
       </div>
       <div class="c-ai-log" id="aiLog" aria-live="polite"></div>
@@ -2773,7 +2774,7 @@ function assistantMount(){
     </section>`;
   document.body.appendChild(wrap);
   const key=aiKey;
-  const mode=()=>{$('aiMode').textContent=key()?'Claude Opus 5.5 연결됨':'내장 응답 · 콘솔 데이터 기반'};
+  const mode=()=>{$('aiMode').textContent=key()?'Claude Opus 5.5 · 내 API 키':AI_PROXY?'Gemini · 팀 공용 연결':'내장 응답 · 콘솔 데이터 기반'};
   const toggle=o=>{AS.open=o;$('aiPanel').hidden=!o;$('aiFab').setAttribute('aria-expanded',String(o));document.body.classList.toggle('c-ai-on',o);if(o){mode();if(!AS.history.length)greet();$('aiInput').focus()}};
   $('aiFab').onclick=()=>toggle(!AS.open);
   $('aiClose').onclick=()=>toggle(false);
@@ -2802,8 +2803,8 @@ async function ask(q){
   let ans;
   try{
     const key=aiKey();
-    ans=key?await askClaude(q,key,wait):await answerLocal(q);
-  }catch(err){ans='답을 만들지 못했어요: '+esc(err.message)+(err.llm?' — 내장 응답으로 다시 시도해 보세요(⚙에서 키 지우기).':'')}
+    ans=key?await askClaude(q,key,wait):AI_PROXY?await askGemini(q,wait):await answerLocal(q);
+  }catch(err){ans='답을 만들지 못했어요: '+esc(err.message)+(err.llm&&aiKey()?' — 내장 응답으로 다시 시도해 보세요(⚙에서 키 지우기).':'')}
   wait.innerHTML=ans;AS.history.push({role:'assistant',content:wait.textContent});
   $('aiLog').scrollTop=1e9;AS.busy=false;sugg();
 }
@@ -2896,7 +2897,7 @@ async function answerLocal(q){
   const page=Object.entries(PAGES).find(([,p])=>p.title&&s.includes(p.title.replace(/\s|·/g,'')));
   if(page)return `${A(hashFor({page:page[0],tab:null}),page[1].title)}<br>${esc(page[1].desc||'')}`;
   {const k=kbAnswer(q);if(k)return k}
-  return `이런 걸 물어볼 수 있어요.<ul><li>지금 KPI 요약 / 어디가 제일 문제야?</li><li>몇 시가 제일 부족해? / 비 오면 얼마나 줄어?</li><li>0대율이 뭐야? / 역권이 뭐야?</li><li>사업 자료 근거: 반납 유도 효과는 어떻게 계산했어? / 광고 매출은?</li><li>반납 유도·기업권·인력 배치 화면 안내</li></ul>더 자유로운 대화는 ⚙에서 내 Claude API 키를 연결하면 Claude가 대화형으로 답해요.`;
+  return `이런 걸 물어볼 수 있어요.<ul><li>지금 KPI 요약 / 어디가 제일 문제야?</li><li>몇 시가 제일 부족해? / 비 오면 얼마나 줄어?</li><li>0대율이 뭐야? / 역권이 뭐야?</li><li>사업 자료 근거: 반납 유도 효과는 어떻게 계산했어? / 광고 매출은?</li><li>반납 유도·기업권·인력 배치 화면 안내</li></ul>${AI_PROXY?'':'더 자유로운 대화는 ⚙에서 내 Claude API 키를 연결하면 Claude가 대화형으로 답해요.'}`;
 }
 /* Claude 연결: 공식 SDK(@anthropic-ai/sdk)를 브라우저 ESM으로 불러온다(키를 넣었을 때만 로드) */
 let anthropicSdk=null;
@@ -2910,7 +2911,7 @@ function mdLite(t){
   return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n').map(l=>/^\s*[-•·]\s+/.test(l)?'<li>'+l.replace(/^\s*[-•·]\s+/,'')+'</li>':l).join('\n')
     .replace(/(<li>.*?<\/li>\n?)+/gs,m=>'<ul>'+m.replace(/\n/g,'')+'</ul>').replace(/\n/g,'<br>');
 }
-async function askClaude(q,key,el){
+async function aiSystem(q){
   const {k}=await contextFacts(),kb=await kpiSet(scopeKey(),0,LAST);
   const goal=(key,v)=>({현재:v(k),기준선_2025연간:v(kb),목표:key==='lost'?v(kb)*(1-TARGET.lost):v(kb)*(1-TARGET[key])});
   const ctx={화면:PAGES[S.page].title,화면설명:PAGES[S.page].desc||'',범위:scopeName(),측정기간:periodLabel(),
@@ -2923,6 +2924,10 @@ async function askClaude(q,key,el){
     '아래 콘솔 맥락과 팀 사업 자료 발췌만 근거로 한국어로 답해. 비율 값은 0~1 소수이니 %로 바꿔 말하고, 사업 효과 금액은 팀 추정임을 밝혀. 맥락에 없는 숫자는 지어내지 말고 "콘솔 자료에 없어요"라고 말한 뒤 볼 만한 메뉴를 안내해. '+
     '답은 핵심부터 3~8줄로, 필요하면 "- " 목록을 써.\n콘솔 맥락: '+JSON.stringify(ctx)+
     '\n팀 사업 자료 발췌(인용하면 [출처]를 붙여): '+JSON.stringify(kbSearch(AS.history.slice(-3).map(m=>m.content).join(' ')+' '+q,6).map(d=>({출처:d.src+' › '+d.title,내용:d.text})));
+  return system;
+}
+async function askClaude(q,key,el){
+  const system=await aiSystem(q);
   let Anthropic,client;
   try{({Anthropic,client}=await claudeClient(key))}catch(e){const er=new Error('Claude SDK를 불러오지 못했어요(인터넷 연결 확인)');er.llm=true;throw er}
   let text='';
@@ -2938,11 +2943,44 @@ async function askClaude(q,key,el){
     const er=new Error(
       e instanceof Anthropic.AuthenticationError?'API 키가 올바르지 않아요(⚙에서 다시 입력)':
       e instanceof Anthropic.PermissionDeniedError?'이 키로는 해당 모델을 쓸 수 없어요':
-      e instanceof Anthropic.RateLimitError?'요청이 많아 잠시 막혔어요. 조금 뒤 다시 시도해 주세요':
+      e instanceof Anthropic.RateLimitError?(e.message&&/1분/.test(e.message)?'질문이 많아 잠시 막혔어요. 1분 뒤 다시 물어봐 주세요':'요청이 많아 잠시 막혔어요. 조금 뒤 다시 시도해 주세요'):
       e instanceof Anthropic.APIConnectionError?'Claude 서버에 연결하지 못했어요(네트워크 확인)':
       e instanceof Anthropic.APIError?'Claude API 오류 '+(e.status??'')+' '+(e.message||''):(e.message||String(e)));
     er.llm=true;throw er;
   }
+  return mdLite(text);
+}
+
+/* 팀 공용 Gemini: 중계 서버 /gemini 로 보내고, Gemini 스트리밍(SSE: data: {candidates:[{content:{parts:[{text}]}}]})을 받아 바로 그린다 */
+async function askGemini(q,el){
+  const system=await aiSystem(q),fail=m=>{const er=new Error(m);er.llm=true;return er};
+  let res;
+  try{res=await fetch(AI_PROXY.replace(/\/$/,'')+'/gemini',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({system,messages:AS.history.slice(-10).map(m=>({role:m.role,content:m.content}))})})}
+  catch(e){throw fail('AI 서버에 연결하지 못했어요(네트워크 확인)')}
+  if(!res.ok){
+    let msg='';try{let j=await res.json();if(Array.isArray(j))j=j[0];msg=j?.error?.message||''}catch(e){}
+    throw fail(res.status===429?(/1분/.test(msg)?'질문이 많아 잠시 막혔어요. 1분 뒤 다시 물어봐 주세요':'Gemini 사용 한도에 닿았어요. 잠시 뒤 다시 시도해 주세요'):
+      res.status===403?'Gemini 사용 권한이 없어요(관리자: API 키·결제 설정 확인)':
+      res.status===400&&/API key/i.test(msg)?'Gemini API 키가 올바르지 않아요(관리자 확인 필요)':
+      'AI 서버 오류 '+res.status+(msg?' · '+msg.slice(0,120):''));
+  }
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',finish='';
+  for(;;){
+    const {value,done}=await rd.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    let n;while((n=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,n).trim();buf=buf.slice(n+1);
+      if(!line.startsWith('data:'))continue;
+      let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
+      const c=ev.candidates?.[0];if(!c)continue;
+      for(const p of c.content?.parts||[])if(p.text&&!p.thought)text+=p.text;
+      if(c.finishReason)finish=c.finishReason;
+      el.innerHTML=mdLite(text);$('aiLog').scrollTop=1e9;
+    }
+  }
+  if(!text)return finish==='SAFETY'||finish==='PROHIBITED_CONTENT'?'이 질문에는 답을 드리기 어려워요. 질문을 바꿔서 다시 물어봐 주세요.':'답을 받지 못했어요. 다시 물어봐 주세요.';
+  if(finish==='MAX_TOKENS')text+='\n(답이 길어 중간에 끊겼어요)';
   return mdLite(text);
 }
 

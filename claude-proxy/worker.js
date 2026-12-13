@@ -1,0 +1,131 @@
+/**
+ * 따릉이 운영 콘솔 · 팀 공용 AI 중계 서버 (Cloudflare Worker)
+ *
+ *  - POST /gemini       → Google Gemini API (Secret: GEMINI_API_KEY, 선택 변수: GEMINI_MODEL)   ← 대시보드 기본
+ *  - POST /v1/messages  → Anthropic Claude API (Secret: ANTHROPIC_API_KEY)                       ← 크레딧이 있을 때
+ *
+ * 대시보드(GitHub Pages)에 API 키를 넣으면 누구나 볼 수 있으므로, 키는 이 Worker의 Secret(ANTHROPIC_API_KEY)에만 둔다.
+ * 대시보드의 Anthropic SDK가 baseURL을 이 Worker로 바꿔 /v1/messages 를 보내면, Worker가 키를 붙여 Anthropic API로 넘긴다.
+ *
+ * 비용 보호 (진짜 상한은 Claude Console의 워크스페이스 월 지출 한도):
+ *  - 허용한 사이트(Origin)에서 온 요청만 받는다
+ *  - 모델 고정, 답변 길이(max_tokens) 상한, 대화 길이·요청 크기 제한, 도구 사용 불가
+ *  - 접속 IP당 1분 요청 수 제한
+ */
+const ALLOWED_ORIGINS = [
+  'https://jay-yoon86.github.io',   // 공개 페이지
+  'http://127.0.0.1:8765',          // 로컬 미리보기
+  'http://localhost:8765',
+];
+const MODEL = 'claude-opus-5-5';
+const MAX_TOKENS = 2000;            // 답변 1건 출력 상한
+const MAX_MESSAGES = 12;            // 최근 대화만 전달
+const MAX_BODY_BYTES = 200_000;     // 요청 크기 상한(화면 맥락 + 사업 자료 발췌)
+const PER_MINUTE = 10;              // IP당 1분 요청 수
+const ALLOWED_BETAS = new Set(['server-side-fallback-2026-07-01']);
+const GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';   // Google이 최신 Flash 모델로 연결하는 별칭
+const GEMINI_MAX_OUTPUT = 4096;                       // 답변 1건 출력 상한(생각 토큰 포함)
+
+const hits = new Map();   // IP → [시각들] (Worker 인스턴스별 간이 제한)
+
+function corsHeaders(req) {
+  const origin = req.headers.get('Origin') || '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': req.headers.get('Access-Control-Request-Headers') || 'content-type',
+    'Access-Control-Max-Age': '86400',
+    'Access-Control-Expose-Headers': 'x-ai-model',
+    'Vary': 'Origin',
+  };
+}
+// Anthropic API와 같은 오류 형태로 돌려주면 대시보드 SDK가 오류 종류를 그대로 구분한다
+function apiError(req, status, type, message) {
+  return new Response(JSON.stringify({ type: 'error', error: { type, message } }),
+    { status, headers: { ...corsHeaders(req), 'content-type': 'application/json' } });
+}
+function overLimit(ip) {
+  const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 60_000);
+  list.push(now); hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return list.length > PER_MINUTE;
+}
+
+/* Gemini: 대시보드가 보낸 {system, messages:[{role,content}]} → Gemini streamGenerateContent(SSE)로 변환해 그대로 흘려보낸다 */
+async function gemini(req, env) {
+  const raw = await req.text();
+  if (raw.length > MAX_BODY_BYTES) return apiError(req, 413, 'request_too_large', '질문과 맥락이 너무 길어요.');
+  let body; try { body = JSON.parse(raw); } catch { return apiError(req, 400, 'invalid_request_error', 'JSON 형식이 아니에요.'); }
+  const contents = (Array.isArray(body.messages) ? body.messages : []).slice(-MAX_MESSAGES)
+    .filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content.slice(0, 8000) }] }));
+  while (contents.length && contents[0].role !== 'user') contents.shift();
+  if (!contents.length) return apiError(req, 400, 'invalid_request_error', '질문이 없어요.');
+  const model = (env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL).replace(/[^a-zA-Z0-9.\-]/g, '');
+  const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      ...(typeof body.system === 'string' ? { systemInstruction: { parts: [{ text: body.system }] } } : {}),
+      contents,
+      generationConfig: { maxOutputTokens: GEMINI_MAX_OUTPUT },
+    }),
+  });
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers: { ...corsHeaders(req), 'content-type': upstream.headers.get('content-type') || 'application/json', 'x-ai-model': model },
+  });
+}
+
+export default {
+  async fetch(req, env) {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(req) });
+    const url = new URL(req.url);
+    const route = url.pathname === '/gemini' ? 'gemini' : url.pathname === '/v1/messages' ? 'claude' : null;
+    if (req.method !== 'POST' || !route) return apiError(req, 404, 'not_found_error', 'Not found');
+    if (!ALLOWED_ORIGINS.includes(req.headers.get('Origin') || '')) return apiError(req, 403, 'permission_error', '허용되지 않은 사이트에서 온 요청이에요.');
+    const keyName = route === 'gemini' ? 'GEMINI_API_KEY' : 'ANTHROPIC_API_KEY';
+    if (!env[keyName]) return apiError(req, 500, 'api_error', `중계 서버에 ${keyName}가 등록되지 않았어요.`);
+
+    const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+    if (env.LIMITER) { const { success } = await env.LIMITER.limit({ key: ip }); if (!success) return apiError(req, 429, 'rate_limit_error', '요청이 많아요. 1분 뒤 다시 시도해 주세요.'); }
+    else if (overLimit(ip)) return apiError(req, 429, 'rate_limit_error', '요청이 많아요. 1분 뒤 다시 시도해 주세요.');
+    if (route === 'gemini') return gemini(req, env);
+
+    const raw = await req.text();
+    if (raw.length > MAX_BODY_BYTES) return apiError(req, 413, 'request_too_large', '질문과 맥락이 너무 길어요.');
+    let body; try { body = JSON.parse(raw); } catch { return apiError(req, 400, 'invalid_request_error', 'JSON 형식이 아니에요.'); }
+    if (!Array.isArray(body.messages) || !body.messages.length) return apiError(req, 400, 'invalid_request_error', 'messages가 비었어요.');
+
+    // 허용한 필드만 골라 다시 만든다 (모델 고정 · 길이 상한 · 도구 제외)
+    const messages = body.messages.slice(-MAX_MESSAGES)
+      .filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+      .map(m => ({ role: m.role, content: m.content.slice(0, 8000) }));
+    while (messages.length && messages[0].role !== 'user') messages.shift();
+    if (!messages.length) return apiError(req, 400, 'invalid_request_error', '질문이 없어요.');
+    const out = {
+      model: MODEL,
+      max_tokens: Math.min(Number(body.max_tokens) || MAX_TOKENS, MAX_TOKENS),
+      messages,
+      stream: body.stream === true,
+      ...(typeof body.system === 'string' ? { system: body.system } : {}),
+    };
+    const betas = (req.headers.get('anthropic-beta') || '').split(',').map(s => s.trim()).filter(b => ALLOWED_BETAS.has(b));
+    if (betas.length && body.fallbacks === 'default') out.fallbacks = 'default';
+
+    const upstream = await fetch('https://api.anthropic.com/v1/messages' + (betas.length ? '?beta=true' : ''), {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': env.ANTHROPIC_API_KEY,
+        'anthropic-version': '2023-06-01',
+        ...(betas.length ? { 'anthropic-beta': betas.join(',') } : {}),
+      },
+      body: JSON.stringify(out),
+    });
+    return new Response(upstream.body, {
+      status: upstream.status,
+      headers: { ...corsHeaders(req), 'content-type': upstream.headers.get('content-type') || 'application/json' },
+    });
+  },
+};

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>따릉이 운영 콘솔 · 9조</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<header class="c-top">
+  <button id="cMenu" class="c-iconbtn c-menu" aria-label="메뉴 열기" aria-expanded="false">☰</button>
+  <a class="c-brand" href="#page=home"><b>Seoul Bike Pulse</b><span>따릉이 운영팀 콘솔 · 9조</span></a>
+  <nav class="c-crumb" id="cCrumb" aria-label="현재 위치"></nav>
+  <div class="c-top-right">
+    <span class="c-asof" data-tip="데이터 최신일|이 콘솔에 실린 서울시 공공자전거 데이터의 마지막 날짜예요. 기본 기간은 이 날을 '어제'로 보고 최근 7일을 보여줘요.">데이터 최신일 2025-12-31</span>
+    <div class="c-period">
+      <button id="cPeriodBtn" class="c-periodbtn" aria-haspopup="dialog" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/></svg>
+        <span id="cPeriodText"></span>
+      </button>
+      <div id="cPeriodPop" class="c-pop" role="dialog" aria-label="기간 설정" hidden>
+        <div class="c-pop-presets" id="cPresets"></div>
+        <div class="c-pop-months" id="cMonths"></div>
+        <div class="c-pop-range">
+          <label>시작<input type="date" id="cFrom" min="2025-01-01" max="2025-12-31"></label>
+          <label>종료<input type="date" id="cTo" min="2025-01-01" max="2025-12-31"></label>
+        </div>
+        <div class="c-pop-foot"><span id="cPopNote"></span><button id="cApply" class="c-btn c-btn-primary">적용</button></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<aside class="c-side" id="cSide" aria-label="메뉴"></aside>
+
+<main class="c-main" id="cMain">
+  <div class="c-pagehead">
+    <div>
+      <div class="c-eyebrow" id="cEyebrow"></div>
+      <h1 id="cTitle"></h1>
+      <div class="c-tags" id="cTags"></div>
+    </div>
+    <div class="c-headlinks" id="cHeadLinks"></div>
+  </div>
+  <div class="c-purpose" id="cPurpose" hidden></div>
+  <div class="c-filter" id="cFilter">
+    <div class="c-seg" id="cScopeSeg" role="tablist" aria-label="범위">
+      <button data-scope="seoul">서울 전체</button><button data-scope="gu">자치구</button><button data-scope="hub">역권</button>
+    </div>
+    <select id="cTarget" aria-label="대상 선택"></select>
+    <span class="c-filter-note" id="cFilterNote"></span>
+    <span class="c-filter-cmp" id="cCmpText"></span>
+  </div>
+  <div class="c-tabs" id="cTabs" role="tablist"></div>
+  <div id="cBody" class="c-body"></div>
+  <div id="cAxHost" class="c-axhost">
+<!--__AX_PANES__-->
+  </div>
+</main>
+
+<div id="cTip" class="c-tip" role="tooltip" hidden></div>
+
+<!--__DATA__-->
+<script>/*__JS__*/</script>
+</body>
+</html>

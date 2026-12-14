@@ -27,7 +27,8 @@ const GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';   // Google이 최신 Flash 
 const GEMINI_FALLBACKS = ['gemini-flash-lite-latest'];  // 기본 모델이 붐비거나(503) 응답이 없을 때 차례로 시도
 const GEMINI_WAIT_MS = 20_000;                        // 모델 하나당 첫 응답 대기 시간
 // 확인된 무료 등급 일일 한도(모델별). 예비 모델 한도는 확인되면 추가한다. 초기화: 미국 태평양 시간 자정
-const GEMINI_DAILY_LIMIT = { 'gemini-flash-latest': 20 };
+// AI Studio 비율 제한 화면 기준(2026-12-14, 무료 등급): Flash 하루 20회·분당 5회, Flash-Lite 하루 500회·분당 15회
+const GEMINI_DAILY_LIMIT = { 'gemini-flash-latest': 20, 'gemini-flash-lite-latest': 500 };
 const GEMINI_MAX_OUTPUT = 4096;                       // 답변 1건 출력 상한(생각 토큰 포함)
 
 const hits = new Map();   // IP → [시각들] (Worker 인스턴스별 간이 제한)

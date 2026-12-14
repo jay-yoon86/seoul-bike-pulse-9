@@ -117,8 +117,10 @@ async function aiQuota(){
     const u=await r.json();if(!u.counting){el.textContent='';return}
     const [p,f]=u.models,reset=new Date(u.resetAt).toLocaleTimeString('ko-KR',{hour:'numeric',timeZone:'Asia/Seoul'})+' 초기화';
     el.textContent=!p.exhausted&&p.limit!=null?`오늘 남은 질문 약 ${Math.max(0,p.limit-p.used)}회 · ${reset}`:
-      `기본 모델 오늘 한도 소진 · 예비 모델로 답변 중${f?` (오늘 ${f.used}회 사용)`:''} · ${reset}`;
-    el.classList.toggle('low',p.exhausted||(p.limit!=null&&p.limit-p.used<=5));
+      f&&!f.exhausted?`기본 모델 한도 소진 · 예비 모델 남은 질문 약 ${f.limit!=null?Math.max(0,f.limit-f.used)+'회':'?'} · ${reset}`:
+      `오늘 질문 한도를 모두 썼어요 · ${reset}`;
+    const left=!p.exhausted?(p.limit??99)-p.used:f&&!f.exhausted?(f.limit??99)-f.used:0;
+    el.classList.toggle('low',left<=5);
   }catch(e){el.textContent=''}
 }
 const A=(href,t)=>`<a href="${href}">${esc(t)} →</a>`;

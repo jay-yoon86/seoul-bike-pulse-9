@@ -2929,12 +2929,12 @@ async function aiQuota(){
   try{
     const r=await fetch(AI_PROXY.replace(/\/$/,'')+'/usage',{cache:'no-store'});if(!r.ok)throw 0;
     const u=await r.json();if(!u.counting){el.textContent='';return}
-    const [p,f]=u.models,reset=new Date(u.resetAt).toLocaleTimeString('ko-KR',{hour:'numeric',timeZone:'Asia/Seoul'})+' 초기화';
-    el.textContent=!p.exhausted&&p.limit!=null?`오늘 남은 질문 약 ${Math.max(0,p.limit-p.used)}회 · ${reset}`:
-      f&&!f.exhausted?`기본 모델 한도 소진 · 예비 모델 남은 질문 약 ${f.limit!=null?Math.max(0,f.limit-f.used)+'회':'?'} · ${reset}`:
-      `오늘 질문 한도를 모두 썼어요 · ${reset}`;
-    const left=!p.exhausted?(p.limit??99)-p.used:f&&!f.exhausted?(f.limit??99)-f.used:0;
-    el.classList.toggle('low',left<=5);
+    const reset=new Date(u.resetAt).toLocaleTimeString('ko-KR',{hour:'numeric',timeZone:'Asia/Seoul'})+' 초기화';
+    const live=u.models.filter(m=>!m.exhausted&&m.limit!=null),left=m=>Math.max(0,m.limit-m.used);
+    const total=live.reduce((a,m)=>a+left(m),0),good=live.filter(m=>!/lite/.test(m.model)).reduce((a,m)=>a+left(m),0);
+    el.textContent=!total?`오늘 질문 한도를 모두 썼어요 · ${reset}`:
+      `오늘 남은 질문 약 ${total}회${good?` (고급 모델 ${good}회 포함)`:' · 지금은 예비 모델로 답변'} · ${reset}`;
+    el.classList.toggle('low',total<=5);
   }catch(e){el.textContent=''}
 }
 const A=(href,t)=>`<a href="${href}">${esc(t)} →</a>`;

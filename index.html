@@ -2002,7 +2002,7 @@ register('ops-rebal',{group:'OPERATION',title:'트럭 재배치',icon:'⌖',scop
 const refreshConsole=render;
 // 운영 종합 현황의 일별 블록과 결정트리 파라미터를 한 번만 읽는다.
 const PulseOps=(()=>{
- let D, day, hour=19, horizon=1, chosen, mapMode='stock', points=[], picked, state, observer;
+ let D, day, hour=7, horizon=1, chosen, mapMode='stock', points=[], picked, state, observer;
  // 별도 검증된 결정트리와 구분되는 현장 점검용 휴리스틱이다.
  let predLimit=8, predHorizon=1;
  function forecastPanel(){

@@ -60,7 +60,7 @@ function assistantMount(){
         <use href="#aiBlob" class="rim"/></svg>
     </button>
     <section class="c-ai-panel" id="aiPanel" role="dialog" aria-label="운영 어시스턴트" hidden>
-      <header><div><b>운영 어시스턴트</b><span id="aiMode"></span></div>
+      <header><div><b>운영 어시스턴트</b><span id="aiMode"></span><span id="aiQuota" class="c-ai-quota"></span></div>
         <div><button class="c-ai-x" id="aiSet" aria-label="설정" title="LLM 연결 설정">⚙</button><button class="c-ai-x" id="aiClose" aria-label="닫기">✕</button></div></header>
       <div class="c-ai-set" id="aiSetBox" hidden>
         <label>개인 Claude API 키 (선택)<input type="password" id="aiKey" placeholder="sk-ant-api…" autocomplete="off"></label>
@@ -74,7 +74,7 @@ function assistantMount(){
     </section>`;
   document.body.appendChild(wrap);
   const key=aiKey;
-  const mode=()=>{$('aiMode').textContent=key()?'Claude Opus 5.5 · 내 API 키':AI_PROXY?'Gemini · 팀 공용 연결':'내장 응답 · 콘솔 데이터 기반'};
+  const mode=()=>{$('aiMode').textContent=key()?'Claude Opus 5.5 · 내 API 키':AI_PROXY?'Gemini · 팀 공용 연결':'내장 응답 · 콘솔 데이터 기반';aiQuota()};
   const toggle=o=>{AS.open=o;$('aiPanel').hidden=!o;$('aiFab').setAttribute('aria-expanded',String(o));document.body.classList.toggle('c-ai-on',o);if(o){mode();if(!AS.history.length)greet();$('aiInput').focus()}};
   $('aiFab').onclick=()=>toggle(!AS.open);
   $('aiClose').onclick=()=>toggle(false);
@@ -106,7 +106,20 @@ async function ask(q){
     ans=key?await askClaude(q,key,wait):AI_PROXY?await askGemini(q,wait):await answerLocal(q);
   }catch(err){ans='답을 만들지 못했어요: '+esc(err.message)+(err.llm&&aiKey()?' — 내장 응답으로 다시 시도해 보세요(⚙에서 키 지우기).':'')}
   wait.innerHTML=ans;AS.history.push({role:'assistant',content:wait.textContent});
-  $('aiLog').scrollTop=1e9;AS.busy=false;sugg();
+  $('aiLog').scrollTop=1e9;AS.busy=false;sugg();aiQuota();
+}
+/* 팀 공용 Gemini의 오늘 남은 질문 수(중계 서버가 센 추정치). 개인 키 모드에서는 숨김 */
+async function aiQuota(){
+  const el=$('aiQuota');if(!el)return;
+  if(aiKey()||!AI_PROXY){el.textContent='';return}
+  try{
+    const r=await fetch(AI_PROXY.replace(/\/$/,'')+'/usage',{cache:'no-store'});if(!r.ok)throw 0;
+    const u=await r.json();if(!u.counting){el.textContent='';return}
+    const [p,f]=u.models,reset=new Date(u.resetAt).toLocaleTimeString('ko-KR',{hour:'numeric',timeZone:'Asia/Seoul'})+' 초기화';
+    el.textContent=!p.exhausted&&p.limit!=null?`오늘 남은 질문 약 ${Math.max(0,p.limit-p.used)}회 · ${reset}`:
+      `기본 모델 오늘 한도 소진 · 예비 모델로 답변 중${f?` (오늘 ${f.used}회 사용)`:''} · ${reset}`;
+    el.classList.toggle('low',p.exhausted||(p.limit!=null&&p.limit-p.used<=5));
+  }catch(e){el.textContent=''}
 }
 const A=(href,t)=>`<a href="${href}">${esc(t)} →</a>`;
 async function contextFacts(){

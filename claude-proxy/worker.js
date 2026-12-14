@@ -26,6 +26,8 @@ const ALLOWED_BETAS = new Set(['server-side-fallback-2026-07-01']);
 const GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';   // Google이 최신 Flash 모델로 연결하는 별칭
 const GEMINI_FALLBACKS = ['gemini-flash-lite-latest'];  // 기본 모델이 붐비거나(503) 응답이 없을 때 차례로 시도
 const GEMINI_WAIT_MS = 20_000;                        // 모델 하나당 첫 응답 대기 시간
+// 확인된 무료 등급 일일 한도(모델별). 예비 모델 한도는 확인되면 추가한다. 초기화: 미국 태평양 시간 자정
+const GEMINI_DAILY_LIMIT = { 'gemini-flash-latest': 20 };
 const GEMINI_MAX_OUTPUT = 4096;                       // 답변 1건 출력 상한(생각 토큰 포함)
 
 const hits = new Map();   // IP → [시각들] (Worker 인스턴스별 간이 제한)
@@ -34,7 +36,7 @@ function corsHeaders(req) {
   const origin = req.headers.get('Origin') || '';
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': req.headers.get('Access-Control-Request-Headers') || 'content-type',
     'Access-Control-Max-Age': '86400',
     'Access-Control-Expose-Headers': 'x-ai-model',
@@ -51,6 +53,33 @@ function overLimit(ip) {
   list.push(now); hits.set(ip, list);
   if (hits.size > 5000) hits.clear();
   return list.length > PER_MINUTE;
+}
+
+/* 사용 횟수: KV(바인딩 이름 USAGE)에 '태평양 시간 날짜 × 모델'별로 센다. KV가 없으면 세지 않는다 */
+function ptNow() {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const p = Object.fromEntries(f.formatToParts(new Date()).map(x => [x.type, x.value]));
+  const left = (24 * 3600 - (+p.hour * 3600 + +p.minute * 60 + +p.second)) * 1000;
+  return { date: `${p.year}-${p.month}-${p.day}`, resetAt: new Date(Date.now() + left).toISOString() };
+}
+async function bump(env, model, exhausted) {
+  if (!env.USAGE) return;
+  const k = `u:${ptNow().date}:${model}`;
+  let cur = { n: 0 }; try { cur = JSON.parse(await env.USAGE.get(k)) || cur; } catch {}
+  if (exhausted) cur.out = true; else cur.n = (cur.n || 0) + 1;
+  await env.USAGE.put(k, JSON.stringify(cur), { expirationTtl: 2 * 86400 });
+}
+async function usage(req, env) {
+  const { date, resetAt } = ptNow();
+  const first = (env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL).replace(/[^a-zA-Z0-9.\-]/g, '');
+  const models = [];
+  for (const m of [first, ...GEMINI_FALLBACKS.filter(x => x !== first)]) {
+    let cur = { n: 0 }; try { cur = (env.USAGE && JSON.parse(await env.USAGE.get(`u:${date}:${m}`))) || cur; } catch {}
+    const limit = GEMINI_DAILY_LIMIT[m] ?? null;
+    models.push({ model: m, used: cur.n || 0, limit, exhausted: !!cur.out || (limit != null && (cur.n || 0) >= limit) });
+  }
+  return new Response(JSON.stringify({ counting: !!env.USAGE, date, resetAt, models }),
+    { headers: { ...corsHeaders(req), 'content-type': 'application/json', 'cache-control': 'no-store' } });
 }
 
 /* Gemini: 대시보드가 보낸 {system, messages:[{role,content}]} → Gemini streamGenerateContent(SSE)로 변환해 그대로 흘려보낸다 */
@@ -84,11 +113,12 @@ async function gemini(req, env) {
         });
       } catch { upstream = null; }
       clearTimeout(timer);
-      if (upstream && upstream.status === 429) continue outer;
+      if (upstream && upstream.status === 429) { await bump(env, m, true); continue outer; }
       if (upstream && ![500, 502, 503, 504].includes(upstream.status)) break outer;
     }
   }
   if (!upstream) return apiError(req, 503, 'overloaded_error', 'Gemini가 지금 붐벼요. 잠시 뒤 다시 시도해 주세요.');
+  if (upstream.ok) await bump(env, model, false);
   return new Response(upstream.body, {
     status: upstream.status,
     headers: { ...corsHeaders(req), 'content-type': upstream.headers.get('content-type') || 'application/json', 'x-ai-model': model },
@@ -99,6 +129,10 @@ export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(req) });
     const url = new URL(req.url);
+    if (req.method === 'GET' && url.pathname === '/usage') {
+      if (!ALLOWED_ORIGINS.includes(req.headers.get('Origin') || '')) return apiError(req, 403, 'permission_error', '허용되지 않은 사이트에서 온 요청이에요.');
+      return usage(req, env);
+    }
     const route = url.pathname === '/gemini' ? 'gemini' : url.pathname === '/v1/messages' ? 'claude' : null;
     if (req.method !== 'POST' || !route) return apiError(req, 404, 'not_found_error', 'Not found');
     if (!ALLOWED_ORIGINS.includes(req.headers.get('Origin') || '')) return apiError(req, 403, 'permission_error', '허용되지 않은 사이트에서 온 요청이에요.');

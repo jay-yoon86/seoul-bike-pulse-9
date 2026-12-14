@@ -380,3 +380,6 @@ a.c-rank-row:hover{background:var(--c-muted-bg)}
 .c-hero-roles li{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;border-bottom:1px dashed var(--c-line);padding-bottom:6px}.c-hero-roles li:last-child{border-bottom:0}
 .c-hero-roles b{font-size:14px}.c-hero-roles span{font-size:12px;color:var(--c-sub)}.c-hero-roles a{grid-column:2;font-size:12px;font-weight:600;color:var(--c-acc)}
 @media (max-width:1100px){.c-hero{grid-template-columns:1fr}}
+
+/* 어시스턴트: 팀 공용 Gemini 남은 질문 수 */
+.c-ai-panel header span.c-ai-quota{display:block;margin-top:2px;color:#c9f27a}.c-ai-panel header span.c-ai-quota.low{color:#ffb4a8}.c-ai-panel header span.c-ai-quota:empty{display:none}

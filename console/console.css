@@ -383,3 +383,4 @@ a.c-rank-row:hover{background:var(--c-muted-bg)}
 
 /* 어시스턴트: 팀 공용 Gemini 남은 질문 수 */
 .c-ai-panel header span.c-ai-quota{display:block;margin-top:2px;color:#c9f27a}.c-ai-panel header span.c-ai-quota.low{color:#ffb4a8}.c-ai-panel header span.c-ai-quota:empty{display:none}
+.c-ai-model{margin-top:6px;padding-top:5px;border-top:1px dashed var(--c-line);font-size:11px;color:var(--c-sub)}

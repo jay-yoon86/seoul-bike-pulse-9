@@ -105,8 +105,15 @@ async function ask(q){
     const key=aiKey();
     ans=key?await askClaude(q,key,wait):AI_PROXY?await askGemini(q,wait):await answerLocal(q);
   }catch(err){ans='답을 만들지 못했어요: '+esc(err.message)+(err.llm&&aiKey()?' — 내장 응답으로 다시 시도해 보세요(⚙에서 키 지우기).':'')}
-  wait.innerHTML=ans;AS.history.push({role:'assistant',content:wait.textContent});
+  wait.innerHTML=ans;const plain=wait.cloneNode(true);plain.querySelectorAll('.c-ai-model').forEach(n=>n.remove());
+  AS.history.push({role:'assistant',content:plain.textContent});
   $('aiLog').scrollTop=1e9;AS.busy=false;sugg();aiQuota();
+}
+/* 답변 아래 '답변 모델' 표시: gemini-3.8-flash → Gemini 3.8 Flash · 고급 / Flash-Lite는 예비 */
+function aiModelTag(v){
+  if(!v)return '';
+  const name=v.replace(/^models\//,'').replace(/^gemini-/,'Gemini ').replace(/-preview$/,'').replace(/-latest$/,'').replace(/-lite/,' Lite').replace(/-flash/,' Flash').replace(/^Gemini flash/,'Gemini Flash');
+  return `<div class="c-ai-model">답변 모델 · ${esc(name)} · ${/lite/i.test(v)?'예비':'고급'}</div>`;
 }
 /* 팀 공용 Gemini의 오늘 남은 질문 수(중계 서버가 센 추정치). 개인 키 모드에서는 숨김 */
 async function aiQuota(){
@@ -280,7 +287,7 @@ async function askGemini(q,el){
       res.status===400&&/API key/i.test(msg)?'Gemini API 키가 올바르지 않아요(관리자 확인 필요)':
       'AI 서버 오류 '+res.status+(msg?' · '+msg.slice(0,120):''));
   }
-  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',finish='';
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',finish='',ver=res.headers.get('x-ai-model')||'';
   for(;;){
     const {value,done}=await rd.read();if(done)break;
     buf+=dec.decode(value,{stream:true});
@@ -289,6 +296,7 @@ async function askGemini(q,el){
       if(!line.startsWith('data:'))continue;
       let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
       if(ev.error){finish='ERROR';continue}
+      if(ev.modelVersion)ver=ev.modelVersion;
       const c=ev.candidates?.[0];if(!c)continue;
       for(const p of c.content?.parts||[])if(p.text&&!p.thought)text+=p.text;
       if(c.finishReason)finish=c.finishReason;
@@ -298,7 +306,7 @@ async function askGemini(q,el){
   if(!text)return finish==='SAFETY'||finish==='PROHIBITED_CONTENT'?'이 질문에는 답을 드리기 어려워요. 질문을 바꿔서 다시 물어봐 주세요.':'답을 받지 못했어요. 다시 물어봐 주세요.';
   if(finish==='MAX_TOKENS')text+='\n(답이 길어 중간에 끊겼어요)';
   else if(!finish||finish==='ERROR')text+='\n(연결이 중간에 끊겨 답이 잘렸어요. 다시 물어봐 주세요)';
-  return mdLite(text);
+  return mdLite(text)+aiModelTag(ver);
 }
 
 /* ---------- 시작 ---------- */

@@ -548,12 +548,56 @@ const PulseOps=(()=>{
   }
   if(x.export!=null)download('simulation',['기준 시각','대상','공급지','수량','상태','담당자','변경 시각','이력'],visible().map(t=>[t.time,name(t.i),name(t.donor),t.qty,t.status,t.owner,t.updated||t.created,(t.log||[]).map(l=>l.join(' ')).join(' / ')]));
  }
- let overviewMetric='zero';
- function overview(body,districts,options){
-  const {rows,stats:s,a,prev,d,h,ordered}=state;
+ // 실제 관측 사이에는 값을 보간하지 않고, 한 번에 정시 한 칸만 이동한다.
+ const intervalSeconds=15;
+ let nextFrame=null;
+ function monitor(root,opts,current){
+  const toggle=$('opRun'),status=$('opStatus'),count=$('opCountdown');
+  const last=day===JKP.to&&hour===23;
+  const pinned=['date','hour','station','focus'].some(k=>opts.has(k));
+  let timer,remaining;
+  function advance(t){
+   clearTimeout(timer);
+   day=Math.floor(t/24);hour=t%24;
+   nextFrame=hashFor({station:picked===state.ordered[0]?.i?null:chosen});
+   history.replaceState(null,'',nextFrame);
+   refreshConsole();
+  }
+  function tick(){
+   if(!current()||!root.isConnected)return;
+   if(document.hidden||!$('cPeriodPop').hidden||$('opMonitor').getBoundingClientRect().bottom<=0){
+    setRunning(false);return;
+   }
+   if(remaining===0){advance(day*24+hour+1);return}
+   count.textContent=remaining+'초 후 '+pad((hour+1)%24)+':00 반영';
+   timer=setTimeout(()=>{remaining--;tick()},1000);
+  }
+  function setRunning(on){
+   clearTimeout(timer);timer=null;
+   status.textContent=last?'관제 종료':on?'관제 중':'시각 고정';
+   status.classList.toggle('running',on);
+   toggle.textContent=last?'처음부터 시작':on?'일시정지':'자동 진행';
+   count.textContent=last?'선택 기간 마지막 시각':'15초마다 1시간 진행';
+   if(on){remaining=intervalSeconds;tick()}
+  }
+  const resume=nextFrame===location.hash;
+  nextFrame=null;
+  setRunning(!last&&(resume||(!pinned&&!matchMedia('(prefers-reduced-motion: reduce)').matches)));
+  toggle.onclick=()=>last?advance(JKP.from*24):setRunning(timer===null);
+  // 점검, 검색, 모의 작업 중에는 기준 시각과 대상 대여소를 고정한다.
+  const pause=e=>{if(timer!==null&&e.target!==toggle)setRunning(false)};
+  for(const event of ['pointerdown','focusin','input','change','click'])root.addEventListener(event,pause,true);
+ }
+ function hourlyChange(){
+  const {rows,stats:s,a,prev,h}=state;
   const prior=stat(rows.map(r=>decode(h?rawAt(a,r.i,h-1):rawAt(prev,r.i,23))));
   const comparison=prior.known>prior.long&&s.known>s.long;
-  const change=k=>!comparison?'직전 비교 불가':prior[k]===s[k]?'직전과 동일':'1시간 전보다 '+fmt(Math.abs(s[k]-prior[k]))+'곳 '+(s[k]>prior[k]?'증가':'감소');
+  return k=>!comparison?'직전 비교 불가':prior[k]===s[k]?'직전과 동일':'1시간 전보다 '+fmt(Math.abs(s[k]-prior[k]))+'곳 '+(s[k]>prior[k]?'증가':'감소');
+ }
+ let overviewMetric='zero';
+ function overview(body,districts,options){
+  const {rows,stats:s,d,h,ordered}=state;
+  const change=hourlyChange();
   const allocated=visible(),waiting=allocated.filter(t=>t.status!=='완료');
   const active=ordered.filter(r=>r.v!=null&&!r.long&&(r.v<5||r.p>=.5));
   const {plans,total}=propose(),matched=plans.filter(p=>p.qty>0);
@@ -649,9 +693,17 @@ const PulseOps=(()=>{
   const districts=GU.slice(1).map((g,i)=>({g,i:i+1,...stat(all.filter(r=>r.gu===g))})).sort((a,b)=>b.zero-a.zero||b.high-a.high);
   const options=Array.from({length:24},(_,i)=>`<option value="${i}" ${h===i?'selected':''}>${pad(i)}:00</option>`).join('');
   if(S.page==='ops-tower')return overview(body,districts,options);
+  const change=hourlyChange();
   body.innerHTML=`<div class="op-root" id="opRoot">
-   <div class="op-tools c-panel"><b>2025년 이력 재생</b>${btn('data-step="-1" aria-label="이전 시각" '+(d===JKP.from&&!h?'disabled':''),'‹')}<input aria-label="관측일" type="date" id="opDate" min="${hDates[JKP.from]}" max="${hDates[JKP.to]}" value="${hDates[d]}"><select aria-label="기준 시각" id="opHour">${options}</select>${btn('data-step="1" aria-label="다음 시각" '+(d===JKP.to&&h===23?'disabled':''),'›')}<select aria-label="결정트리 예측 시차" id="opHorizon"><option value="1">결정트리 1시간 후</option><option value="2">결정트리 2시간 후</option></select><span>${esc(scopeName())} · ${fmt(rows.length)}곳</span><div class="op-jumps">${btn('data-jump="axPrediction"','AX 예측')}${btn('data-jump="opQueuePanel"','대응 목록')}${btn('data-jump="opBatch"','재배치 후보')}${btn('data-jump="opJobs"','작업 관리')}</div></div>
-   ${grid([['재고 확보율',pct(s.known>s.long?s.available/(s.known-s.long):null),'장기 0대·미관측 제외'],['단기 0대',s.zero+'곳','즉시 보충 검토'],['저재고',s.low+'곳','1~4대'],['장기 0대',s.long+'곳','현장 점검'],['미관측',s.missing+'곳','데이터 확인'],['결정트리 고위험',s.eligible?s.high+'곳':'—',horizon+'시간 후 · '+fmt(s.eligible)+'곳 판정']])}
+   <section id="opMonitor" class="c-panel" aria-label="관제 시각 설정">
+    <div class="op-strip">
+     <div class="op-signal"><span id="opStatus"></span><strong>${esc(scopeName())}</strong><span>대여소 ${fmt(rows.length)}곳</span></div>
+     <span class="op-origin">2025년 실측 데이터 기반 시뮬레이션</span>
+     <div class="op-runner"><span id="opCountdown"></span><button type="button" id="opRun" title="15초마다 다음 정시의 관측값을 표시합니다"></button></div>
+    </div>
+    <div class="op-tools"><div class="op-clock">${btn('data-step="-1" aria-label="이전 시각" '+(d===JKP.from&&!h?'disabled':''),'‹')}<input aria-label="관측일" type="date" id="opDate" min="${hDates[JKP.from]}" max="${hDates[JKP.to]}" value="${hDates[d]}"><select aria-label="기준 시각" id="opHour">${options}</select>${btn('data-step="1" aria-label="다음 시각" '+(d===JKP.to&&h===23?'disabled':''),'›')}</div><select aria-label="결정트리 예측 시차" id="opHorizon"><option value="1">결정트리 1시간 후</option><option value="2">결정트리 2시간 후</option></select><div class="op-jumps">${btn('data-jump="axPrediction"','AX 예측')}${btn('data-jump="opQueuePanel"','대응 목록')}${btn('data-jump="opBatch"','재배치 후보')}${btn('data-jump="opJobs"','작업 관리')}</div></div>
+   </section>
+   ${grid([['재고 확보율',pct(s.known>s.long?s.available/(s.known-s.long):null),'장기 0대·미관측 제외'],['단기 0대',s.zero+'곳',change('zero')],['저재고 · 1~4대',s.low+'곳',change('low')],['장기 0대',s.long+'곳','현장 점검'],['미관측',s.missing+'곳','데이터 확인'],['결정트리 고위험',s.eligible?s.high+'곳':'—',horizon+'시간 후 · '+fmt(s.eligible)+'곳 판정']])}
    <div class="op-split">
    ${panel('재고·위험 지도','<canvas id="opMap" aria-label="대여소별 좌표 분포"></canvas><div id="opLegend"></div>',{right:'<select aria-label="지도 표시" id="opMode"><option value="stock">관측 재고</option><option value="risk">예측 위험</option></select>'})}
    <div class="op-aside"><div id="opAdvice"></div>${panel('우선 점검 대여소','<div id="opDetail"></div><div id="opPickWhy"></div>')}</div>
@@ -691,6 +743,7 @@ const PulseOps=(()=>{
   observer=new ResizeObserver(()=>{if(c.isConnected)drawMap()});observer.observe(c);
   const initial=rows.find(r=>D.stations[r.i][0]===S.station)||ordered[0];
   if(initial)select(initial.i);else $('opDetail').textContent='이 지역에 대여소가 없습니다.';jobs();
+  monitor(root,opts,current);
   startForecast();
   if(opts.get('focus')==='ax')requestAnimationFrame(()=>{if(root.isConnected)jump('axPrediction')});
   const focus={jobs:'opJobs',batch:'opBatch',queue:'opQueuePanel'}[opts.get('focus')];
@@ -700,7 +753,7 @@ const PulseOps=(()=>{
 })();
 
 register('ops-control',{group:'OPERATION',title:'운영 관제',icon:'▦',scopes:['seoul','gu','hub'],biz:[BIZ.bal],
- basis:[['재고·무재고','an-stock','when']],desc:'2025년 정시 재고와 예측 경보를 확인하고 보충 작업을 모의 실행합니다.',render:PulseOps.render});
+ basis:[['재고·무재고','an-stock','when']],desc:'2025년 정시 관측을 15초마다 한 시간씩 진행합니다. 대여소를 선택하거나 검색하면 시각이 고정됩니다. 실제 재고 API와 연결되지 않은 시뮬레이션입니다.',render:PulseOps.render});
 register('ops-hubdx',{group:'OPERATION',title:'운영 데이터 분석',icon:'◎',scopes:['seoul','gu','hub'],biz:[BIZ.bal],
  basis:[['대체 접근성','an-access','where']],desc:'역권의 공급 부족을 비교하고 대여소별 재고 이력과 예측 성능을 검증합니다.',
  tabs:[['hub','역권 비교'],['station','대여소 이력'],['hourly','시간대별 공급 부족 및 거래 흐름'],['models','AX 성능 검증']],

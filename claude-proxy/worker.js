@@ -24,11 +24,13 @@ const MAX_BODY_BYTES = 200_000;     // 요청 크기 상한(화면 맥락 + 사�
 const PER_MINUTE = 10;              // IP당 1분 요청 수
 const ALLOWED_BETAS = new Set(['server-side-fallback-2026-07-01']);
 const GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';   // Google이 최신 Flash 모델로 연결하는 별칭
-const GEMINI_FALLBACKS = ['gemini-flash-lite-latest'];  // 기본 모델이 붐비거나(503) 응답이 없을 때 차례로 시도
+// 기본 모델이 한도 초과(429)·붐빔(503)·무응답일 때 차례로 시도. 모델마다 무료 한도가 따로 계산된다.
+// 앞쪽 3개는 답변 품질이 좋은 Flash 계열(각 하루 20회), 뒤쪽 2개는 가벼운 Flash-Lite 계열(각 하루 500회)
+const GEMINI_FALLBACKS = ['gemini-3.6-flash', 'gemini-3-flash', 'gemini-flash-lite-latest', 'gemini-3.1-flash-lite'];
 const GEMINI_WAIT_MS = 20_000;                        // 모델 하나당 첫 응답 대기 시간
 // 확인된 무료 등급 일일 한도(모델별). 예비 모델 한도는 확인되면 추가한다. 초기화: 미국 태평양 시간 자정
 // AI Studio 비율 제한 화면 기준(2026-12-14, 무료 등급): Flash 하루 20회·분당 5회, Flash-Lite 하루 500회·분당 15회
-const GEMINI_DAILY_LIMIT = { 'gemini-flash-latest': 20, 'gemini-flash-lite-latest': 500 };
+const GEMINI_DAILY_LIMIT = { 'gemini-flash-latest': 20, 'gemini-3.6-flash': 20, 'gemini-3-flash': 20, 'gemini-flash-lite-latest': 500, 'gemini-3.1-flash-lite': 500 };
 const GEMINI_MAX_OUTPUT = 4096;                       // 답변 1건 출력 상한(생각 토큰 포함)
 
 const hits = new Map();   // IP → [시각들] (Worker 인스턴스별 간이 제한)
@@ -102,7 +104,11 @@ async function gemini(req, env) {
   // 모델마다: 붐빔(503)·서버 오류·무응답이면 1번 더 시도, 무료 한도 초과(429)면 바로 다음(예비) 모델로
   const models = [first, ...GEMINI_FALLBACKS.filter(m => m !== first)];
   let upstream = null, model = first;
+  const today = ptNow().date;
   outer: for (const m of models) {
+    if (env.USAGE && m !== models[models.length - 1]) {
+      try { const c = JSON.parse(await env.USAGE.get(`u:${today}:${m}`)); if (c && (c.out || (GEMINI_DAILY_LIMIT[m] && c.n >= GEMINI_DAILY_LIMIT[m]))) continue; } catch {}
+    }
     for (let attempt = 0; attempt < 2; attempt++) {
       model = m;
       const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), GEMINI_WAIT_MS);
@@ -115,6 +121,7 @@ async function gemini(req, env) {
       } catch { upstream = null; }
       clearTimeout(timer);
       if (upstream && upstream.status === 429) { await bump(env, m, true); continue outer; }
+      if (upstream && upstream.status === 404) continue outer;   // 이 키로 쓸 수 없는 모델 이름이면 다음 모델로
       if (upstream && ![500, 502, 503, 504].includes(upstream.status)) break outer;
     }
   }
@@ -133,6 +140,13 @@ export default {
     if (req.method === 'GET' && url.pathname === '/usage') {
       if (!ALLOWED_ORIGINS.includes(req.headers.get('Origin') || '')) return apiError(req, 403, 'permission_error', '허용되지 않은 사이트에서 온 요청이에요.');
       return usage(req, env);
+    }
+    if (req.method === 'GET' && url.pathname === '/models') {
+      if (!ALLOWED_ORIGINS.includes(req.headers.get('Origin') || '')) return apiError(req, 403, 'permission_error', '허용되지 않은 사이트에서 온 요청이에요.');
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', { headers: { 'x-goog-api-key': env.GEMINI_API_KEY } });
+      const j = await r.json().catch(() => ({}));
+      const names = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''));
+      return new Response(JSON.stringify({ status: r.status, names }), { headers: { ...corsHeaders(req), 'content-type': 'application/json' } });
     }
     const route = url.pathname === '/gemini' ? 'gemini' : url.pathname === '/v1/messages' ? 'claude' : null;
     if (req.method !== 'POST' || !route) return apiError(req, 404, 'not_found_error', 'Not found');

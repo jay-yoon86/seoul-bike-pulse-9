@@ -24,6 +24,8 @@ const MAX_BODY_BYTES = 200_000;     // 요청 크기 상한(화면 맥락 + 사�
 const PER_MINUTE = 10;              // IP당 1분 요청 수
 const ALLOWED_BETAS = new Set(['server-side-fallback-2026-07-01']);
 const GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';   // Google이 최신 Flash 모델로 연결하는 별칭
+const GEMINI_FALLBACKS = ['gemini-flash-lite-latest'];  // 기본 모델이 붐비거나(503) 응답이 없을 때 차례로 시도
+const GEMINI_WAIT_MS = 20_000;                        // 모델 하나당 첫 응답 대기 시간
 const GEMINI_MAX_OUTPUT = 4096;                       // 답변 1건 출력 상한(생각 토큰 포함)
 
 const hits = new Map();   // IP → [시각들] (Worker 인스턴스별 간이 제한)
@@ -61,16 +63,29 @@ async function gemini(req, env) {
     .map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content.slice(0, 8000) }] }));
   while (contents.length && contents[0].role !== 'user') contents.shift();
   if (!contents.length) return apiError(req, 400, 'invalid_request_error', '질문이 없어요.');
-  const model = (env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL).replace(/[^a-zA-Z0-9.\-]/g, '');
-  const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-    body: JSON.stringify({
-      ...(typeof body.system === 'string' ? { systemInstruction: { parts: [{ text: body.system }] } } : {}),
-      contents,
-      generationConfig: { maxOutputTokens: GEMINI_MAX_OUTPUT },
-    }),
+  const first = (env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL).replace(/[^a-zA-Z0-9.\-]/g, '');
+  const payload = JSON.stringify({
+    ...(typeof body.system === 'string' ? { systemInstruction: { parts: [{ text: body.system }] } } : {}),
+    contents,
+    generationConfig: { maxOutputTokens: GEMINI_MAX_OUTPUT },
   });
+  // 붐빔(503)·서버 오류·무응답이면 같은 모델 1번 더, 그다음 예비 모델로 넘어간다
+  const tries = [first, first, ...GEMINI_FALLBACKS.filter(m => m !== first)];
+  let upstream = null, model = first;
+  for (const m of tries) {
+    model = m;
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), GEMINI_WAIT_MS);
+    try {
+      upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        body: payload,
+      });
+    } catch { upstream = null; }
+    clearTimeout(timer);
+    if (upstream && ![500, 502, 503, 504].includes(upstream.status)) break;
+  }
+  if (!upstream) return apiError(req, 503, 'overloaded_error', 'Gemini가 지금 붐벼요. 잠시 뒤 다시 시도해 주세요.');
   return new Response(upstream.body, {
     status: upstream.status,
     headers: { ...corsHeaders(req), 'content-type': upstream.headers.get('content-type') || 'application/json', 'x-ai-model': model },

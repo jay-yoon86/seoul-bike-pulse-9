@@ -2848,7 +2848,7 @@ const AS={open:false,busy:false,history:[]};
 /* 팀 공용 AI 중계 서버(Cloudflare Worker, jinkeun/claude-proxy/worker.js). 키는 Worker에만 있고 이 페이지에는 없다.
  * 주소를 넣으면 방문자 누구나 개인 키 없이 Google Gemini 답변을 받는다(Worker의 GEMINI_API_KEY 소유자 Google 계정 기준). 비워 두면 내장 응답.
  * 개인 Claude API 키를 ⚙에 넣은 사람은 그 키로 Claude가 답한다. */
-const AI_PROXY='';
+const AI_PROXY='https://bike-ai.coldsjay86.workers.dev';
 /* 비정형 슬라임: 같은 구조(M + C 7개)의 윤곽 3개를 오가며 꿀렁임 */
 const SLIME=[
   'M50 14C68 13 84 26 86 45C88 62 82 74 86 84C88 92 74 94 64 90C56 87 50 92 40 91C26 90 14 84 14 66C14 50 20 40 26 30C32 20 40 15 50 14Z',

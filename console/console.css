@@ -362,3 +362,21 @@ a.c-rank-row:hover{background:var(--c-muted-bg)}
 .c-jump b{color:#235c9b}
 .c-jump span{font-size:12px;color:#64768b}
 @media(max-width:760px){.c-jump{grid-template-columns:1fr}}
+
+/* 서비스 개요 히어로: 추진 배경 · 목표 · 사용 대상을 발표 첫 화면에서 한눈에 */
+.c-hero{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:12px}
+.c-hero-col{background:#fff;border:1px solid var(--c-line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.c-hero-col.bg{border-top:4px solid var(--c-bad)}.c-hero-col.goal{border-top:4px solid var(--c-acc);background:#f4f8ff}.c-hero-col.who{border-top:4px solid #0f1b2d}
+.c-hero-tag{align-self:flex-start;font-size:12px;font-weight:700;color:#fff;background:#41536b;border-radius:4px;padding:2px 8px}
+.c-hero-col.bg .c-hero-tag{background:var(--c-bad)}.c-hero-col.goal .c-hero-tag{background:var(--c-acc)}.c-hero-col.who .c-hero-tag{background:#0f1b2d}
+.c-hero h3{margin:2px 0 0;font-size:19px;letter-spacing:-.02em;color:var(--c-text)}
+.c-hero-big{margin:4px 0 0;font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--c-bad)}.c-hero-big i{font-style:normal;color:var(--c-sub);font-weight:400;margin:0 4px}
+.c-hero-sub{margin:0;font-size:12px;color:var(--c-sub)}
+.c-hero ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--c-text)}
+.c-hero-goals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.c-hero-goals a{display:grid;gap:2px;background:#fff;border:1px solid var(--c-line);border-radius:10px;padding:10px 12px;color:var(--c-text)}.c-hero-goals a:hover{border-color:var(--c-acc)}
+.c-hero-goals em{font-style:normal;font-size:12px;font-weight:700;color:var(--c-acc)}.c-hero-goals b{font-size:24px;letter-spacing:-.02em}.c-hero-goals small{font-size:12px;color:var(--c-sub)}
+.c-hero ul.c-hero-roles{list-style:none;padding:0;display:grid;gap:6px}
+.c-hero-roles li{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;border-bottom:1px dashed var(--c-line);padding-bottom:6px}.c-hero-roles li:last-child{border-bottom:0}
+.c-hero-roles b{font-size:14px}.c-hero-roles span{font-size:12px;color:var(--c-sub)}.c-hero-roles a{grid-column:2;font-size:12px;font-weight:600;color:var(--c-acc)}
+@media (max-width:1100px){.c-hero{grid-template-columns:1fr}}

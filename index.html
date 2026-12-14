@@ -369,6 +369,24 @@ a.c-rank-row:hover{background:var(--c-muted-bg)}
 .c-jump span{font-size:12px;color:#64768b}
 @media(max-width:760px){.c-jump{grid-template-columns:1fr}}
 
+/* 서비스 개요 히어로: 추진 배경 · 목표 · 사용 대상을 발표 첫 화면에서 한눈에 */
+.c-hero{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:12px}
+.c-hero-col{background:#fff;border:1px solid var(--c-line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.c-hero-col.bg{border-top:4px solid var(--c-bad)}.c-hero-col.goal{border-top:4px solid var(--c-acc);background:#f4f8ff}.c-hero-col.who{border-top:4px solid #0f1b2d}
+.c-hero-tag{align-self:flex-start;font-size:12px;font-weight:700;color:#fff;background:#41536b;border-radius:4px;padding:2px 8px}
+.c-hero-col.bg .c-hero-tag{background:var(--c-bad)}.c-hero-col.goal .c-hero-tag{background:var(--c-acc)}.c-hero-col.who .c-hero-tag{background:#0f1b2d}
+.c-hero h3{margin:2px 0 0;font-size:19px;letter-spacing:-.02em;color:var(--c-text)}
+.c-hero-big{margin:4px 0 0;font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--c-bad)}.c-hero-big i{font-style:normal;color:var(--c-sub);font-weight:400;margin:0 4px}
+.c-hero-sub{margin:0;font-size:12px;color:var(--c-sub)}
+.c-hero ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--c-text)}
+.c-hero-goals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.c-hero-goals a{display:grid;gap:2px;background:#fff;border:1px solid var(--c-line);border-radius:10px;padding:10px 12px;color:var(--c-text)}.c-hero-goals a:hover{border-color:var(--c-acc)}
+.c-hero-goals em{font-style:normal;font-size:12px;font-weight:700;color:var(--c-acc)}.c-hero-goals b{font-size:24px;letter-spacing:-.02em}.c-hero-goals small{font-size:12px;color:var(--c-sub)}
+.c-hero ul.c-hero-roles{list-style:none;padding:0;display:grid;gap:6px}
+.c-hero-roles li{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;border-bottom:1px dashed var(--c-line);padding-bottom:6px}.c-hero-roles li:last-child{border-bottom:0}
+.c-hero-roles b{font-size:14px}.c-hero-roles span{font-size:12px;color:var(--c-sub)}.c-hero-roles a{grid-column:2;font-size:12px;font-weight:600;color:var(--c-acc)}
+@media (max-width:1100px){.c-hero{grid-template-columns:1fr}}
+
 .ax-page{display:grid;gap:14px;color:var(--pulse-text,#24354b)}.ax-page[hidden]{display:none!important}.ax-page .panel{margin:0;padding:18px;min-width:0}.ax-page h2{font-size:18px;margin:0 0 7px;letter-spacing:-.035em}.ax-page h3{font-size:14px;margin:12px 0 7px}.ax-page p{margin:4px 0;line-height:1.65}.ax-hero{border-top:4px solid #2c6a83!important}.ax-eyebrow{font-size:11px;letter-spacing:.09em;font-weight:750;color:#39778b;margin-bottom:7px}.ax-hero h2{font-size:24px}.ax-flow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px;font-size:12px;color:#5e6d7f}.ax-flow b{background:#e8f3f5;color:#285d72;border-radius:5px;padding:4px 8px}.ax-link{display:inline-block;margin-top:9px;color:#326985;font-size:12px}.ax-filter{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.ax-filter label,.ax-heading label{display:grid;gap:4px;font-size:11px;color:#65758b;font-weight:650}.ax-page select,.ax-page input:not([type=range]),.ax-page button{font:inherit;font-size:12px;border:1px solid #ccd8e1;border-radius:6px;background:#fff;color:#25374c;padding:6px 9px;min-width:0}.ax-page button{cursor:pointer}.ax-page button:hover{background:#edf5f8}.ax-page button:focus-visible,.ax-page input:focus-visible,.ax-page select:focus-visible{outline:2px solid #317e9c;outline-offset:2px}.ax-status,.ax-sub{font-size:12px;color:#64748b}.ax-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}.ax-kpi{border:1px solid #dce5eb;border-radius:8px;background:white;padding:12px;min-width:0}.ax-kpi span{display:block;font-size:11px;color:#63758a}.ax-kpi strong{display:block;font-size:23px;letter-spacing:-.05em;margin:5px 0;color:#243a51;font-variant-numeric:tabular-nums}.ax-kpi small{display:block;font-size:11px;color:#62748b;line-height:1.4}.ax-insight{border-left:4px solid #438d82!important;background:#f4faf8!important;padding:12px 15px!important;border-radius:7px;line-height:1.6;font-size:13px}.ax-insight strong{color:#215c56}.ax-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.ax-two>*{min-width:0}.ax-heading{display:flex;gap:9px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}.ax-heading>div{flex:1 1 260px}.ax-table{overflow:auto;max-width:100%;margin-top:8px}.ax-scroll{max-height:340px}.ax-page table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}.ax-page th,.ax-page td{text-align:right;padding:7px 8px;border-bottom:1px solid #e2e8ee;vertical-align:middle}.ax-page th{position:sticky;top:0;background:#f2f6fa;color:#536479;font-size:11px;z-index:1}.ax-page th:first-child,.ax-page td:first-child{text-align:left}.ax-page tr.ax-selected td{background:#e9f4f5}.ax-page .ax-cell{border:0;padding:2px 0;color:#286781;background:transparent;font-weight:650;text-align:left}.ax-page .ax-cell:hover{text-decoration:underline}.ax-chart svg,.ax-geomap svg{display:block;width:100%;height:auto}.ax-geomap{background:#f4f8f9;border:1px solid #dce5eb;border-radius:8px;overflow:hidden}.ax-heat-wrap{overflow:auto}.ax-heat{display:grid;grid-template-columns:34px repeat(24,minmax(22px,1fr));gap:2px;min-width:610px;font-size:10px;align-items:center}.ax-heat span{text-align:center;color:#586d80}.ax-heat button{height:25px;padding:0!important;border:0!important;border-radius:3px!important;font-size:9px!important;min-width:0;font-variant-numeric:tabular-nums}.ax-heat button.ax-selected{outline:2px solid #203f60;outline-offset:0;z-index:1}.ax-cal{max-height:365px}.ax-bar{display:grid;grid-template-columns:66px 1fr 70px;gap:8px;align-items:center;margin:9px 0;font-size:12px}.ax-track{height:16px;background:#e9eff3;border-radius:4px;overflow:hidden}.ax-track b{display:block;height:100%;background:#468d83}.ax-stack{display:flex;overflow:hidden;border-radius:5px;height:24px;background:#e8edf1;margin:10px 0}.ax-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:#64748b;margin-top:8px}.ax-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.ax-time{display:flex;align-items:center;gap:8px;margin:12px 0}.ax-time input{flex:1;accent-color:#397c92}.ax-time b{min-width:46px;font-variant-numeric:tabular-nums}.ax-page .ax-chart text,.ax-page .ax-geomap text{font-family:system-ui,sans-serif;fill:#42576d}.ax-page svg [role=button]{cursor:pointer}.ax-page svg [role=button]:focus{outline:2px solid #397c92}.ax-page .ax-muted{color:#687b8f;font-size:12px}.ax-page .ax-kpis:empty,.ax-page .ax-insight:empty{display:none}.ax-page .ax-highlight{color:#9b5145;font-weight:700}@media(max-width:1050px){.ax-two{grid-template-columns:1fr}}@media(max-width:550px){.ax-page .panel{padding:12px}.ax-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ax-kpi strong{font-size:20px}.ax-hero h2{font-size:20px}}
 
 /* AX operations views only: no horizontal scrolling, no omitted metrics. */
@@ -1137,7 +1155,7 @@ async function render(){
   $('cTags').innerHTML=(def.biz||[]).map(b=>`<span class="c-tag biz">${esc(b)}</span>`).join('')+
     (def.basis||[]).map(([l,p,t])=>`<a class="c-tag link" href="${hashFor({page:p,tab:t??null})}">근거 · ${esc(l)}</a>`).join('');
   $('cHeadLinks').innerHTML=def.desc?tipText('ⓘ 화면 설명',def.title,def.desc):'';
-  const pp=(typeof PURPOSE!=='undefined'&&PURPOSE[S.page])||null;
+  const pp=(S.page!=='home'&&typeof PURPOSE!=='undefined'&&PURPOSE[S.page])||null;  // 서비스 개요는 본문 상단 히어로로 크게 보여 줌
   $('cPurpose').hidden=!pp;
   if(pp)$('cPurpose').innerHTML=`<div><span>추진 배경</span><p>${esc(pp[0])}</p></div><div><span>목표</span><p>${esc(pp[1])}</p></div>`;
   renderFilter();renderPeriod();syncNav();
@@ -1664,8 +1682,18 @@ register('home',{title:'서비스 개요',scopes:[],
         <p class="c-basis-note"><b>주요 가정</b> ${esc(note)}</p><p class="c-basis-src">출처 · ${esc(src)}</p></div>`).join('')}</div>
       <p class="c-basis-foot">모든 금액은 팀 시뮬레이션·가정에 따른 추정치예요. 재배치 1건 단가(6,000원)·인건비 총액(117억)·반응률은 공단 예산·트럭 운행 기록으로 검증이 필요해요. 페인포인트의 350만 회(반납 막힘 349만 · 빌리기 실패 339만)와 2.4배(월별 이용 차이)는 밸런스 통합서비스 28p의 재고 시뮬레이션·월별 집계 기준이에요.</p>`,
       {tip:'산정 기준|위 사업 아이디어 카드 금액이 어떤 계산식과 가정으로 나왔는지 보여 줘요. 사업자료 원문 숫자를 그대로 옮겼어요.'});
-    body.innerHTML=`<div class="c-who">${tipText('<b>대상</b> 따릉이 운영팀','대상|이 콘솔은 따릉이 운영팀(우리)이 매일 쓰고, 팀장님께 적자 축소 방안을 보고할 때 쓰는 화면이에요.')}
-        <span>·</span>${tipText('<b>목표</b> 운영 적자 축소 + 신규 수익','목표|따릉이 운영 적자는 2024년 127억, 2025년 176억(보도 기준)이에요. 재배치 원가를 줄이고, 기업권으로 새 수입을 만드는 것이 목표예요.')}</div>
+    body.innerHTML=`<div class="c-hero">
+        <section class="c-hero-col bg"><span class="c-hero-tag">추진 배경</span><h3>운영 적자가 커지고 있어요</h3>
+          <p class="c-hero-big">127억 <i>→</i> 176억</p><p class="c-hero-sub">2024년 → 2025년 운영 적자 (보도 기준)</p>
+          <ul><li>요금은 올리기 어렵고</li><li>출퇴근 쏠림으로 트럭 재배치 비용이 계속 들어요</li></ul></section>
+        <section class="c-hero-col goal"><span class="c-hero-tag">목표</span><h3>비용은 줄이고, 수입은 만든다</h3>
+          <div class="c-hero-goals"><a href="${hashFor({page:'ops-rebal',tab:null})}"><em>① 원가 절감</em><b>연 21.7억</b><small>트럭 재배치 비용 절감 (추정)</small></a>
+          <a href="${hashFor({page:'ops-corp',tab:null})}"><em>② 신규 수익</em><b>연 5.4억</b><small>기업 통근권 계약 (시나리오)</small></a></div>
+          <p class="c-hero-sub">금액은 팀 시뮬레이션·가정에 따른 추정치예요.</p></section>
+        <section class="c-hero-col who"><span class="c-hero-tag">사용 대상</span><h3>따릉이 운영팀</h3>
+          <ul class="c-hero-roles"><li><b>운영팀장</b><span>적자 축소 효과·KPI 확인, 보고·의사결정</span><a href="${hashFor({page:'ops-status',tab:null})}">성과 관리 →</a></li>
+          <li><b>관제·재배치 담당</b><span>재고 위험 확인, 트럭 작업 지시 (매일)</span><a href="${hashFor({page:'ops-control',tab:null})}">운영 관제 →</a></li>
+          <li><b>사업 담당</b><span>반납 포인트·기업권 운영과 리포트</span><a href="${hashFor({page:'ops-corp',tab:null})}">기업 통근권 →</a></li></ul></section></div>
       <div class="c-pains">${pains.map(([t,v,s,tip,p,l,first])=>`<a class="c-pain ${first?'first':''}" href="${hashFor({page:p,tab:null})}">${first?'<em>원가 절감 1순위</em>':''}<span>${esc(t)}</span><b class="c-tipable" ${tipAttr(t,tip)}>${esc(v)}</b><span>${esc(s)}</span><small>${esc(l)} →</small></a>`).join('')}</div>
       <div class="c-kpis">
         ${card('서울 대여',compact(k.rent),{sub:periodLabel(),delta:kp?delta(k.rent,kp.rent):''})}

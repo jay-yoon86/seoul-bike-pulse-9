@@ -34,8 +34,18 @@ register('home',{title:'서비스 개요',scopes:[],
         <p class="c-basis-note"><b>주요 가정</b> ${esc(note)}</p><p class="c-basis-src">출처 · ${esc(src)}</p></div>`).join('')}</div>
       <p class="c-basis-foot">모든 금액은 팀 시뮬레이션·가정에 따른 추정치예요. 재배치 1건 단가(6,000원)·인건비 총액(117억)·반응률은 공단 예산·트럭 운행 기록으로 검증이 필요해요. 페인포인트의 350만 회(반납 막힘 349만 · 빌리기 실패 339만)와 2.4배(월별 이용 차이)는 밸런스 통합서비스 28p의 재고 시뮬레이션·월별 집계 기준이에요.</p>`,
       {tip:'산정 기준|위 사업 아이디어 카드 금액이 어떤 계산식과 가정으로 나왔는지 보여 줘요. 사업자료 원문 숫자를 그대로 옮겼어요.'});
-    body.innerHTML=`<div class="c-who">${tipText('<b>대상</b> 따릉이 운영팀','대상|이 콘솔은 따릉이 운영팀(우리)이 매일 쓰고, 팀장님께 적자 축소 방안을 보고할 때 쓰는 화면이에요.')}
-        <span>·</span>${tipText('<b>목표</b> 운영 적자 축소 + 신규 수익','목표|따릉이 운영 적자는 2024년 127억, 2025년 176억(보도 기준)이에요. 재배치 원가를 줄이고, 기업권으로 새 수입을 만드는 것이 목표예요.')}</div>
+    body.innerHTML=`<div class="c-hero">
+        <section class="c-hero-col bg"><span class="c-hero-tag">추진 배경</span><h3>운영 적자가 커지고 있어요</h3>
+          <p class="c-hero-big">127억 <i>→</i> 176억</p><p class="c-hero-sub">2024년 → 2025년 운영 적자 (보도 기준)</p>
+          <ul><li>요금은 올리기 어렵고</li><li>출퇴근 쏠림으로 트럭 재배치 비용이 계속 들어요</li></ul></section>
+        <section class="c-hero-col goal"><span class="c-hero-tag">목표</span><h3>비용은 줄이고, 수입은 만든다</h3>
+          <div class="c-hero-goals"><a href="${hashFor({page:'ops-rebal',tab:null})}"><em>① 원가 절감</em><b>연 21.7억</b><small>트럭 재배치 비용 절감 (추정)</small></a>
+          <a href="${hashFor({page:'ops-corp',tab:null})}"><em>② 신규 수익</em><b>연 5.4억</b><small>기업 통근권 계약 (시나리오)</small></a></div>
+          <p class="c-hero-sub">금액은 팀 시뮬레이션·가정에 따른 추정치예요.</p></section>
+        <section class="c-hero-col who"><span class="c-hero-tag">사용 대상</span><h3>따릉이 운영팀</h3>
+          <ul class="c-hero-roles"><li><b>운영팀장</b><span>적자 축소 효과·KPI 확인, 보고·의사결정</span><a href="${hashFor({page:'ops-status',tab:null})}">성과 관리 →</a></li>
+          <li><b>관제·재배치 담당</b><span>재고 위험 확인, 트럭 작업 지시 (매일)</span><a href="${hashFor({page:'ops-control',tab:null})}">운영 관제 →</a></li>
+          <li><b>사업 담당</b><span>반납 포인트·기업권 운영과 리포트</span><a href="${hashFor({page:'ops-corp',tab:null})}">기업 통근권 →</a></li></ul></section></div>
       <div class="c-pains">${pains.map(([t,v,s,tip,p,l,first])=>`<a class="c-pain ${first?'first':''}" href="${hashFor({page:p,tab:null})}">${first?'<em>원가 절감 1순위</em>':''}<span>${esc(t)}</span><b class="c-tipable" ${tipAttr(t,tip)}>${esc(v)}</b><span>${esc(s)}</span><small>${esc(l)} →</small></a>`).join('')}</div>
       <div class="c-kpis">
         ${card('서울 대여',compact(k.rent),{sub:periodLabel(),delta:kp?delta(k.rent,kp.rent):''})}

@@ -370,7 +370,7 @@ async function render(){
   $('cTags').innerHTML=(def.biz||[]).map(b=>`<span class="c-tag biz">${esc(b)}</span>`).join('')+
     (def.basis||[]).map(([l,p,t])=>`<a class="c-tag link" href="${hashFor({page:p,tab:t??null})}">근거 · ${esc(l)}</a>`).join('');
   $('cHeadLinks').innerHTML=def.desc?tipText('ⓘ 화면 설명',def.title,def.desc):'';
-  const pp=(typeof PURPOSE!=='undefined'&&PURPOSE[S.page])||null;
+  const pp=(S.page!=='home'&&typeof PURPOSE!=='undefined'&&PURPOSE[S.page])||null;  // 서비스 개요는 본문 상단 히어로로 크게 보여 줌
   $('cPurpose').hidden=!pp;
   if(pp)$('cPurpose').innerHTML=`<div><span>추진 배경</span><p>${esc(pp[0])}</p></div><div><span>목표</span><p>${esc(pp[1])}</p></div>`;
   renderFilter();renderPeriod();syncNav();

@@ -384,3 +384,7 @@ a.c-rank-row:hover{background:var(--c-muted-bg)}
 /* 어시스턴트: 팀 공용 Gemini 남은 질문 수 */
 .c-ai-panel header span.c-ai-quota{display:block;margin-top:2px;color:#c9f27a}.c-ai-panel header span.c-ai-quota.low{color:#ffb4a8}.c-ai-panel header span.c-ai-quota:empty{display:none}
 .c-ai-model{margin-top:6px;padding-top:5px;border-top:1px dashed var(--c-line);font-size:11px;color:var(--c-sub)}
+.c-ai-tier{display:flex;align-items:center;gap:4px;padding:0 14px 8px;font-size:11px;color:var(--c-sub)}
+.c-ai-tier[hidden]{display:none}.c-ai-tier span{margin-right:4px}
+.c-ai-tier button{border:1px solid var(--c-line2);background:#fff;border-radius:6px;padding:3px 9px;font-size:11px;cursor:pointer;color:var(--c-sub)}
+.c-ai-tier button.on{background:#0f1b2d;border-color:#0f1b2d;color:#fff;font-weight:600}

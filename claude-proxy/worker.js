@@ -102,8 +102,11 @@ async function gemini(req, env) {
     generationConfig: { maxOutputTokens: GEMINI_MAX_OUTPUT },
   });
   // 모델마다: 붐빔(503)·서버 오류·무응답이면 1번 더 시도, 무료 한도 초과(429)면 바로 다음(예비) 모델로
-  const models = [first, ...GEMINI_FALLBACKS.filter(m => m !== first)];
-  let upstream = null, model = first;
+  // 사용자가 고른 답변 방식: auto(고급→예비 자동), pro(Flash 계열만), lite(Flash-Lite 계열만)
+  const tier = ['pro', 'lite'].includes(body.tier) ? body.tier : 'auto';
+  const chain = [first, ...GEMINI_FALLBACKS.filter(m => m !== first)];
+  const models = tier === 'pro' ? chain.filter(m => !/lite/.test(m)) : tier === 'lite' ? chain.filter(m => /lite/.test(m)) : chain;
+  let upstream = null, model = models[0];
   const today = ptNow().date;
   outer: for (const m of models) {
     if (env.USAGE && m !== models[models.length - 1]) {
@@ -126,6 +129,8 @@ async function gemini(req, env) {
     }
   }
   if (!upstream) return apiError(req, 503, 'overloaded_error', 'Gemini가 지금 붐벼요. 잠시 뒤 다시 시도해 주세요.');
+  if (upstream.status === 429) return apiError(req, 429, 'rate_limit_error',
+    tier === 'pro' ? '고급 모델 오늘 한도를 모두 썼어요. 「빠른 답변」이나 「자동」을 골라 주세요.' : '오늘 질문 한도를 모두 썼어요. 오후 5시(한국 시간)에 초기화돼요.');
   if (upstream.ok) await bump(env, model, false);
   return new Response(upstream.body, {
     status: upstream.status,

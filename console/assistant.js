@@ -70,11 +70,14 @@ function assistantMount(){
       </div>
       <div class="c-ai-log" id="aiLog" aria-live="polite"></div>
       <div class="c-ai-sugg" id="aiSugg"></div>
+      <div class="c-ai-tier" id="aiTier" role="radiogroup" aria-label="답변 방식" hidden><span>답변 방식</span><button type="button" data-t="auto" title="고급 모델부터 쓰고, 한도가 차면 예비 모델로 자동 전환">자동</button><button type="button" data-t="pro" title="Flash 계열만 사용 · 비교·계산·추론에 강함 · 하루 약 60회">고급</button><button type="button" data-t="lite" title="Flash-Lite 계열만 사용 · 약 2초 · 고급 한도를 아낄 때">빠른 답변</button></div>
       <form class="c-ai-form" id="aiForm"><input id="aiInput" placeholder="궁금한 걸 물어보세요" autocomplete="off" aria-label="질문"><button class="c-btn c-btn-primary" aria-label="보내기">↑</button></form>
     </section>`;
   document.body.appendChild(wrap);
   const key=aiKey;
-  const mode=()=>{$('aiMode').textContent=key()?'Claude Opus 5.5 · 내 API 키':AI_PROXY?'Gemini · 팀 공용 연결':'내장 응답 · 콘솔 데이터 기반';aiQuota()};
+  const tierSync=()=>{const t=aiTier();$('aiTier').hidden=!!key()||!AI_PROXY;$('aiTier').querySelectorAll('button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));b.setAttribute('role','radio')})};
+  $('aiTier').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('jkAiTier',b.dataset.t)}catch(er){}tierSync()};
+  const mode=()=>{tierSync();$('aiMode').textContent=key()?'Claude Opus 5.5 · 내 API 키':AI_PROXY?'Gemini · 팀 공용 연결':'내장 응답 · 콘솔 데이터 기반';aiQuota()};
   const toggle=o=>{AS.open=o;$('aiPanel').hidden=!o;$('aiFab').setAttribute('aria-expanded',String(o));document.body.classList.toggle('c-ai-on',o);if(o){mode();if(!AS.history.length)greet();$('aiInput').focus()}};
   $('aiFab').onclick=()=>toggle(!AS.open);
   $('aiClose').onclick=()=>toggle(false);
@@ -87,6 +90,7 @@ function assistantMount(){
   $('aiSugg').onclick=e=>{const b=e.target.closest('button');if(b&&!AS.busy)ask(b.textContent)};
   $('aiLog').addEventListener('click',e=>{if(e.target.closest('a[href^="#"]')&&matchMedia('(max-width: 700px)').matches)toggle(false)});
 }
+function aiTier(){try{const t=localStorage.getItem('jkAiTier');return ['pro','lite'].includes(t)?t:'auto'}catch(e){return 'auto'}}
 function aiKey(){try{return sessionStorage.getItem('jkAiKey')||localStorage.getItem('jkAiKey')||''}catch(e){return ''}}
 function sugg(){
   const base=['지금 KPI 요약','어디가 제일 문제야?','반납 유도 효과는 어떻게 계산했어?','비 오면 얼마나 줄어?'];
@@ -278,11 +282,11 @@ async function askGemini(q,el){
   const system=await aiSystem(q),fail=m=>{const er=new Error(m);er.llm=true;return er};
   let res;
   try{res=await fetch(AI_PROXY.replace(/\/$/,'')+'/gemini',{method:'POST',headers:{'content-type':'application/json'},
-    body:JSON.stringify({system,messages:AS.history.slice(-10).map(m=>({role:m.role,content:m.content}))})})}
+    body:JSON.stringify({system,tier:aiTier(),messages:AS.history.slice(-10).map(m=>({role:m.role,content:m.content}))})})}
   catch(e){throw fail('AI 서버에 연결하지 못했어요(네트워크 확인)')}
   if(!res.ok){
     let msg='';try{let j=await res.json();if(Array.isArray(j))j=j[0];msg=j?.error?.message||''}catch(e){}
-    throw fail(res.status===429?(/1분/.test(msg)?'질문이 많아 잠시 막혔어요. 1분 뒤 다시 물어봐 주세요':'Gemini 사용 한도에 닿았어요. 잠시 뒤 다시 시도해 주세요'):
+    throw fail(res.status===429?(/한도를 모두/.test(msg)?msg:/1분/.test(msg)?'질문이 많아 잠시 막혔어요. 1분 뒤 다시 물어봐 주세요':'Gemini 사용 한도에 닿았어요. 잠시 뒤 다시 시도해 주세요'):
       res.status===403?'Gemini 사용 권한이 없어요(관리자: API 키·결제 설정 확인)':
       res.status===400&&/API key/i.test(msg)?'Gemini API 키가 올바르지 않아요(관리자 확인 필요)':
       'AI 서버 오류 '+res.status+(msg?' · '+msg.slice(0,120):''));

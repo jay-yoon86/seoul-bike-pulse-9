@@ -28,6 +28,7 @@ const GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';   // Google이 최신 Flash 
 // 앞쪽 3개는 답변 품질이 좋은 Flash 계열(각 하루 20회), 뒤쪽 2개는 가벼운 Flash-Lite 계열(각 하루 500회)
 const GEMINI_FALLBACKS = ['gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-flash-lite-latest', 'gemini-3.1-flash-lite'];
 const GEMINI_WAIT_MS = 20_000;                        // 모델 하나당 첫 응답 대기 시간
+const GEMINI_READ_MS = 45_000;                        // 답 전체를 받는 데 기다리는 시간
 // 확인된 무료 등급 일일 한도(모델별). 예비 모델 한도는 확인되면 추가한다. 초기화: 미국 태평양 시간 자정
 // AI Studio 비율 제한 화면 기준(2026-12-14, 무료 등급): Flash 하루 20회·분당 5회, Flash-Lite 하루 500회·분당 15회
 const GEMINI_DAILY_LIMIT = { 'gemini-flash-latest': 20, 'gemini-3.6-flash': 20, 'gemini-3-flash-preview': 20, 'gemini-flash-lite-latest': 500, 'gemini-3.1-flash-lite': 500 };
@@ -106,7 +107,7 @@ async function gemini(req, env) {
   const tier = ['pro', 'lite'].includes(body.tier) ? body.tier : 'auto';
   const chain = [first, ...GEMINI_FALLBACKS.filter(m => m !== first)];
   const models = tier === 'pro' ? chain.filter(m => !/lite/.test(m)) : tier === 'lite' ? chain.filter(m => /lite/.test(m)) : chain;
-  let upstream = null, model = models[0];
+  let upstream = null, model = models[0], full = '';
   const today = ptNow().date;
   outer: for (const m of models) {
     if (env.USAGE && m !== models[models.length - 1]) {
@@ -114,24 +115,36 @@ async function gemini(req, env) {
     }
     for (let attempt = 0; attempt < 2; attempt++) {
       model = m;
-      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), GEMINI_WAIT_MS);
+      const ctl = new AbortController(); let timer = setTimeout(() => ctl.abort(), GEMINI_WAIT_MS);
       try {
         upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, {
           method: 'POST', signal: ctl.signal,
           headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
           body: payload,
         });
+        // 답을 끝까지 받아 본다: Google이 답하는 도중 '붐빔(UNAVAILABLE)'으로 끊는 경우가 있어서,
+        // 끝 표시(finishReason)가 없으면 잘린 답으로 보고 다시 시도한다
+        if (upstream.ok) {
+          clearTimeout(timer); timer = setTimeout(() => ctl.abort(), GEMINI_READ_MS);
+          const txt = await upstream.text();
+          if (/"finishReason"/.test(txt)) { full = txt; }
+          else upstream = null;
+        }
       } catch { upstream = null; }
       clearTimeout(timer);
+      if (full) break outer;
       if (upstream && upstream.status === 429) { await bump(env, m, true); continue outer; }
       if (upstream && upstream.status === 404) continue outer;   // 이 키로 쓸 수 없는 모델 이름이면 다음 모델로
       if (upstream && ![500, 502, 503, 504].includes(upstream.status)) break outer;
     }
   }
+  if (full) {
+    await bump(env, model, false);
+    return new Response(full, { headers: { ...corsHeaders(req), 'content-type': 'text/event-stream; charset=utf-8', 'x-ai-model': model } });
+  }
   if (!upstream) return apiError(req, 503, 'overloaded_error', 'Gemini가 지금 붐벼요. 잠시 뒤 다시 시도해 주세요.');
   if (upstream.status === 429) return apiError(req, 429, 'rate_limit_error',
     tier === 'pro' ? '고급 모델 오늘 한도를 모두 썼어요. 「빠른 답변」이나 「자동」을 골라 주세요.' : '오늘 질문 한도를 모두 썼어요. 오후 5시(한국 시간)에 초기화돼요.');
-  if (upstream.ok) await bump(env, model, false);
   return new Response(upstream.body, {
     status: upstream.status,
     headers: { ...corsHeaders(req), 'content-type': upstream.headers.get('content-type') || 'application/json', 'x-ai-model': model },

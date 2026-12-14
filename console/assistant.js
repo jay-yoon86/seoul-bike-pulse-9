@@ -93,9 +93,13 @@ function assistantMount(){
 function aiTier(){try{const t=localStorage.getItem('jkAiTier');return ['pro','lite'].includes(t)?t:'auto'}catch(e){return 'auto'}}
 function aiKey(){try{return sessionStorage.getItem('jkAiKey')||localStorage.getItem('jkAiKey')||''}catch(e){return ''}}
 function sugg(){
-  const base=['지금 KPI 요약','어디가 제일 문제야?','반납 유도 효과는 어떻게 계산했어?','비 오면 얼마나 줄어?'];
-  const byPage={'ops-return':['반납 유도 어디부터 해?'],'ops-corp':['적정 발급 규모가 뭐야?'],'ops-crew':['내일 비 오면 몇 명?'],'an-access':['대체 불가율이 뭐야?']};
-  $('aiSugg').innerHTML=[...(byPage[S.page]||[]),...base].slice(0,4).map(t=>`<button>${esc(t)}</button>`).join('');
+  /* 추천 질문: 콘솔 맥락·팀 사업 자료로 답이 잘 나오는지 실제로 물어보고 고른 것(예보·실시간처럼 자료에 없는 질문은 넣지 않음) */
+  const base=['지금 KPI 요약해줘','운영 적자를 줄이는 방안 요약해줘','반납 유도 효과는 어떻게 계산했어?','기업 통근권 수익 근거가 뭐야?'];
+  const ctl=['재고 경보 기준이 뭐야?'];
+  const byPage={home:['이 콘솔은 누가 어떻게 써?'],'ops-status':['KPI 목표는 어떻게 정했어?'],'ops-tower':ctl,'ops-control':ctl,'ops-hubdx':ctl,
+    'ops-rebal':['트럭 재배치 절감액은 어떻게 나왔어?'],'ops-return':['반납 포인트 150원은 왜 그 금액이야?','반납 유도 어디부터 해?'],
+    'ops-crew':['날씨별 인력 조정은 어떤 원리야?'],'ops-corp':['기업 통근권 수익 근거가 뭐야?'],'an-access':['500m 대체 불가율이 뭐야?'],'an-stock':['피크 무재고율이 뭐야?']};
+  $('aiSugg').innerHTML=[...new Set([...(byPage[S.page]||[]),...base])].slice(0,4).map(t=>`<button>${esc(t)}</button>`).join('');
 }
 function say(role,html){
   const d=document.createElement('div');d.className='c-ai-msg '+role;d.innerHTML=html;$('aiLog').appendChild(d);$('aiLog').scrollTop=1e9;return d;
@@ -109,7 +113,7 @@ async function ask(q){
     const key=aiKey();
     ans=key?await askClaude(q,key,wait):AI_PROXY?await askGemini(q,wait):await answerLocal(q);
   }catch(err){ans='답을 만들지 못했어요: '+esc(err.message)+(err.llm&&aiKey()?' — 내장 응답으로 다시 시도해 보세요(⚙에서 키 지우기).':'')}
-  wait.innerHTML=ans;const plain=wait.cloneNode(true);plain.querySelectorAll('.c-ai-model').forEach(n=>n.remove());
+  wait.innerHTML=ans;const plain=wait.cloneNode(true);plain.querySelectorAll('.c-ai-model,.c-ai-srcs').forEach(n=>n.remove());
   AS.history.push({role:'assistant',content:plain.textContent});
   $('aiLog').scrollTop=1e9;AS.busy=false;sugg();aiQuota();
 }
@@ -233,8 +237,30 @@ async function claudeClient(key){
   return {Anthropic,client:new Anthropic({apiKey:key,dangerouslyAllowBrowser:true})};
 }
 /* 짧은 마크다운(굵게·목록·줄바꿈)만 HTML로 */
+/* LLM 답 다듬기: LaTeX 수식 기호를 읽을 수 있는 글자로, 문장 속 [출처]는 빼서 맨 아래 '출처'로 모은다 */
+const AI_TEX={Delta:'Δ',delta:'δ',kappa:'κ',rho:'ρ',alpha:'α',beta:'β',gamma:'γ',lambda:'λ',mu:'μ',sigma:'σ',Sigma:'Σ',theta:'θ',pi:'π',times:'×',cdot:'·',le:'≤',leq:'≤',ge:'≥',geq:'≥',approx:'≈',neq:'≠',pm:'±',rightarrow:'→',to:'→',sum:'Σ',infty:'∞'};
+const aiTex=t=>t.replace(/\$\$?([^$\n]{1,80}?)\$\$?/g,(m,x)=>x.replace(/\\text\{([^}]*)\}/g,'$1').replace(/\\(?:frac)\{([^}]*)\}\{([^}]*)\}/g,'$1/$2').replace(/\\([A-Za-z]+)\s*/g,(z,w)=>AI_TEX[w]??'').replace(/[{}_^]/g,'').trim());
+const aiIsSrc=c=>/›|\d+p\b/.test(c)||KB.some(d=>c.includes(d.src));
+function aiSplitSrc(t,final){
+  const src=[],add=c=>c.split(/\s*;\s*/).map(x=>x.replace(/^\s*(?:출처|사업)\s*[:,]\s*/,'').replace(/^콘솔 맥락/,'콘솔 화면').trim()).filter(Boolean).forEach(x=>{if(!src.includes(x))src.push(x)});
+  t=aiTex(t).split('\n').filter(l=>{const m=l.match(/^\s*[*_]*\s*(?:출처|참고 자료|근거 자료)\s*[*_]*\s*[:：]\s*(.+)$/);if(m){add(m[1].replace(/[\[\]*]/g,''));return false}return true}).join('\n');
+  t=t.replace(/\s*[\[(]([^\[\]()\n]{2,120})[\])]/g,(m,c)=>aiIsSrc(c)?(add(c),''):m);
+  if(!final)t=t.replace(/\s*\[[^\]\n]*$/,'');   // 쓰는 중에 열린 '[출처…'가 잠깐 보이지 않게
+  return {t:t.replace(/[ \t]+([.,)])/g,'$1').replace(/\n{3,}/g,'\n\n').trim(),src};
+}
+function aiRender(t,final){
+  const {t:body,src}=aiSplitSrc(t,final);
+  return mdLite(body)+(final&&src.length?`<small class="c-ai-src c-ai-srcs"><b>출처</b>${src.map(x=>'<br>· '+esc(x)).join('')}</small>`:'');
+}
+/* 한 글자씩 써 내려가는 표시: 받은 글자를 프레임마다 조금씩 내보낸다(답 길이와 상관없이 약 2.5초) */
+function aiTyper(el){
+  let full='',shown=0,raf=0,res;const done=new Promise(r=>res=r);let ended=false;
+  const step=()=>{raf=0;const left=full.length-shown;if(left>0){shown+=Math.min(left,Math.max(2,Math.ceil(full.length/150)));el.innerHTML=aiRender(full.slice(0,shown),false)+'<span class="c-ai-caret"></span>';$('aiLog').scrollTop=1e9}
+    if(shown<full.length)raf=requestAnimationFrame(step);else if(ended)res()};
+  return {push(t){full=t;if(!raf)raf=requestAnimationFrame(step)},end(){ended=true;if(!raf)raf=requestAnimationFrame(step);return done}};
+}
 function mdLite(t){
-  return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n').map(l=>/^\s*[-•·]\s+/.test(l)?'<li>'+l.replace(/^\s*[-•·]\s+/,'')+'</li>':l).join('\n')
+  return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n').map(l=>/^\s*[-•·*]\s+/.test(l)?'<li>'+l.replace(/^\s*[-•·*]\s+/,'')+'</li>':l).join('\n')
     .replace(/(<li>.*?<\/li>\n?)+/gs,m=>'<ul>'+m.replace(/\n/g,'')+'</ul>').replace(/\n/g,'<br>');
 }
 async function aiSystem(q){
@@ -248,8 +274,9 @@ async function aiSystem(q){
     사업:['기업권 통근복지(B2B, 출근 반납·퇴근 대여 여유로 발급 규모 산정, 기준 시나리오 연 5.4억 계약)','반납 유도 탄소중립포인트(쏠림 대여소→700m 내 부족 대여소, 건당 150원, 서울시 순절감 연 17억)','따릉이 밸런스(반납 유도·거치대 재배치·날씨 기반 인력 운영, 연 순이익 +23.4억)']};
   const system='너는 서울 따릉이 운영 콘솔(9조)의 운영 어시스턴트야. 사용자는 따릉이 운영팀이고, 운영 적자 축소(트럭 재배치 원가 절감)와 신규 수익(기업권)을 팀장에게 보고해. '+
     '아래 콘솔 맥락과 팀 사업 자료 발췌만 근거로 한국어로 답해. 비율 값은 0~1 소수이니 %로 바꿔 말하고, 사업 효과 금액은 팀 추정임을 밝혀. 맥락에 없는 숫자는 지어내지 말고 "콘솔 자료에 없어요"라고 말한 뒤 볼 만한 메뉴를 안내해. '+
-    '답은 핵심부터 3~8줄로, 필요하면 "- " 목록을 써.\n콘솔 맥락: '+JSON.stringify(ctx)+
-    '\n팀 사업 자료 발췌(인용하면 [출처]를 붙여): '+JSON.stringify(kbSearch(AS.history.slice(-3).map(m=>m.content).join(' ')+' '+q,6).map(d=>({출처:d.src+' › '+d.title,내용:d.text})));
+    '답은 핵심부터 3~8줄로, 필요하면 "- " 목록을 써. 수식 기호나 LaTeX($…$, \\Delta 같은 표기)는 쓰지 말고 "막힘 감소 건수"처럼 우리말로 풀어 써. '+
+    '출처는 문장마다 붙이지 말고, 답 맨 끝에 한 줄로 "출처: 자료명 › 절; 자료명 › 절" 형식으로 모아 적어.\n콘솔 맥락: '+JSON.stringify(ctx)+
+    '\n팀 사업 자료 발췌(인용한 자료는 답 끝 출처 줄에 적어): '+JSON.stringify(kbSearch(AS.history.slice(-3).map(m=>m.content).join(' ')+' '+q,6).map(d=>({출처:d.src+' › '+d.title,내용:d.text})));
   return system;
 }
 async function askClaude(q,key,el){
@@ -261,7 +288,7 @@ async function askClaude(q,key,el){
     const stream=client.beta.messages.stream({model:'claude-opus-5-5',max_tokens:64000,
       betas:['server-side-fallback-2026-07-01'],fallbacks:'default',   // 안전 분류기가 거절하면 서버가 다른 모델로 다시 시도
       system,messages:AS.history.slice(-10).map(m=>({role:m.role,content:m.content}))});
-    stream.on('text',t=>{text+=t;el.innerHTML=mdLite(text);$('aiLog').scrollTop=1e9});
+    stream.on('text',t=>{text+=t;el.innerHTML=aiRender(text,false);$('aiLog').scrollTop=1e9});
     const msg=await stream.finalMessage();
     if(msg.stop_reason==='refusal')return '이 질문에는 답을 드리기 어려워요. 질문을 바꿔서 다시 물어봐 주세요.';
     if(msg.stop_reason==='max_tokens')text+='\n(답이 길어 중간에 끊겼어요)';
@@ -274,7 +301,7 @@ async function askClaude(q,key,el){
       e instanceof Anthropic.APIError?'Claude API 오류 '+(e.status??'')+' '+(e.message||''):(e.message||String(e)));
     er.llm=true;throw er;
   }
-  return mdLite(text);
+  return aiRender(text,true);
 }
 
 /* 팀 공용 Gemini: 중계 서버 /gemini 로 보내고, Gemini 스트리밍(SSE: data: {candidates:[{content:{parts:[{text}]}}]})을 받아 바로 그린다 */
@@ -291,7 +318,7 @@ async function askGemini(q,el){
       res.status===400&&/API key/i.test(msg)?'Gemini API 키가 올바르지 않아요(관리자 확인 필요)':
       'AI 서버 오류 '+res.status+(msg?' · '+msg.slice(0,120):''));
   }
-  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',finish='',ver=res.headers.get('x-ai-model')||'';
+  const rd=res.body.getReader(),dec=new TextDecoder(),typer=aiTyper(el);let buf='',text='',finish='',ver=res.headers.get('x-ai-model')||'';
   for(;;){
     const {value,done}=await rd.read();if(done)break;
     buf+=dec.decode(value,{stream:true});
@@ -304,13 +331,14 @@ async function askGemini(q,el){
       const c=ev.candidates?.[0];if(!c)continue;
       for(const p of c.content?.parts||[])if(p.text&&!p.thought)text+=p.text;
       if(c.finishReason)finish=c.finishReason;
-      el.innerHTML=mdLite(text);$('aiLog').scrollTop=1e9;
+      typer.push(text);
     }
   }
+  await typer.end();
   if(!text)return finish==='SAFETY'||finish==='PROHIBITED_CONTENT'?'이 질문에는 답을 드리기 어려워요. 질문을 바꿔서 다시 물어봐 주세요.':'답을 받지 못했어요. 다시 물어봐 주세요.';
   if(finish==='MAX_TOKENS')text+='\n(답이 길어 중간에 끊겼어요)';
   else if(!finish||finish==='ERROR')text+='\n(연결이 중간에 끊겨 답이 잘렸어요. 다시 물어봐 주세요)';
-  return mdLite(text)+aiModelTag(ver);
+  return aiRender(text,true)+aiModelTag(ver);
 }
 
 /* ---------- 시작 ---------- */

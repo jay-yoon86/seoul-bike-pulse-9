@@ -273,6 +273,7 @@ async function askGemini(q,el){
       const line=buf.slice(0,n).trim();buf=buf.slice(n+1);
       if(!line.startsWith('data:'))continue;
       let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
+      if(ev.error){finish='ERROR';continue}
       const c=ev.candidates?.[0];if(!c)continue;
       for(const p of c.content?.parts||[])if(p.text&&!p.thought)text+=p.text;
       if(c.finishReason)finish=c.finishReason;
@@ -281,6 +282,7 @@ async function askGemini(q,el){
   }
   if(!text)return finish==='SAFETY'||finish==='PROHIBITED_CONTENT'?'이 질문에는 답을 드리기 어려워요. 질문을 바꿔서 다시 물어봐 주세요.':'답을 받지 못했어요. 다시 물어봐 주세요.';
   if(finish==='MAX_TOKENS')text+='\n(답이 길어 중간에 끊겼어요)';
+  else if(!finish||finish==='ERROR')text+='\n(연결이 중간에 끊겨 답이 잘렸어요. 다시 물어봐 주세요)';
   return mdLite(text);
 }
 

@@ -69,21 +69,24 @@ async function gemini(req, env) {
     contents,
     generationConfig: { maxOutputTokens: GEMINI_MAX_OUTPUT },
   });
-  // 붐빔(503)·서버 오류·무응답이면 같은 모델 1번 더, 그다음 예비 모델로 넘어간다
-  const tries = [first, first, ...GEMINI_FALLBACKS.filter(m => m !== first)];
+  // 모델마다: 붐빔(503)·서버 오류·무응답이면 1번 더 시도, 무료 한도 초과(429)면 바로 다음(예비) 모델로
+  const models = [first, ...GEMINI_FALLBACKS.filter(m => m !== first)];
   let upstream = null, model = first;
-  for (const m of tries) {
-    model = m;
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), GEMINI_WAIT_MS);
-    try {
-      upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, {
-        method: 'POST', signal: ctl.signal,
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-        body: payload,
-      });
-    } catch { upstream = null; }
-    clearTimeout(timer);
-    if (upstream && ![500, 502, 503, 504].includes(upstream.status)) break;
+  outer: for (const m of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      model = m;
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), GEMINI_WAIT_MS);
+      try {
+        upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, {
+          method: 'POST', signal: ctl.signal,
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+          body: payload,
+        });
+      } catch { upstream = null; }
+      clearTimeout(timer);
+      if (upstream && upstream.status === 429) continue outer;
+      if (upstream && ![500, 502, 503, 504].includes(upstream.status)) break outer;
+    }
   }
   if (!upstream) return apiError(req, 503, 'overloaded_error', 'Gemini가 지금 붐벼요. 잠시 뒤 다시 시도해 주세요.');
   return new Response(upstream.body, {

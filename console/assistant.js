@@ -2,12 +2,13 @@
  * 9조 운영 콘솔 — 메뉴 구성 · 대화형 어시스턴트 · 시작
  * ============================================================ */
 MENU.push(
-  {group:'PERFORMANCE',label:'성과 관리',items:['ops-status','biz-basis']},   // 목표 대비 달성도: 운영·매출 양쪽 성과를 보는 그룹
+  {group:'PERFORMANCE',label:'성과 관리',items:['ops-status']},   // 목표 대비 달성도: 운영·매출 양쪽 성과를 보는 그룹
   {group:'OPERATION',label:'운영',items:['ops-tower','ops-control','ops-hubdx','ops-rebal','ops-return','ops-crew','ops-corp'],
    subs:[{label:'운영 관제',items:['ops-tower','ops-control','ops-hubdx']},
               {label:'운영 리소스 개선',items:['ops-rebal','ops-return','ops-crew']},   // 기존 원가(트럭·인력) 절감
          {label:'신규 매출 창출',items:['ops-corp']}]},
-  {group:'ANALYSIS',label:'분석',items:['an-rides','an-stock','an-recover','an-access','an-moves','an-weather','an-dict']});
+  {group:'ANALYSIS',label:'분석',items:['an-rides','an-stock','an-recover','an-access','an-moves','an-weather','an-dict']},
+  {group:'BUSINESS',label:'사업 근거',items:['biz-basis']});   // 금액 산정 기준: 기존 메뉴 구성(팀 캡처 자료)은 그대로 두고 맨 아래 별도 섹션으로
 
 /* 각 메뉴 상단 '왜 만들었나 · 목표' */
 const PURPOSE={

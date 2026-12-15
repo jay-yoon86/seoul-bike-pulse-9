@@ -34,7 +34,7 @@ const BIZ_BASIS=[
    assume:['통근관리형 100% 가정, 이용권 판매액은 따릉이 운영 주체에 전액 정산','공급사 사업이익 0.6억(서비스 매출 2.4억 − 변동비·고정비)은 따릉이 수입에 넣지 않음','실제 계약 실적이 아닌 기준 시나리오'],
    range:'보수 0.99억 ~ 확장 22.5억',src:'기업권 통근복지 발표자료 › p.2·p.5 · 순효과: 발표 스토리라인'}];
 const fmtEok=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'억';
-register('biz-basis',{group:'PERFORMANCE',title:'금액 산정 기준',icon:'₩',scopes:[],
+register('biz-basis',{group:'BUSINESS',title:'금액 산정 기준',icon:'₩',scopes:[],
   desc:'사업 아이디어 금액(21.7억·17억·23.4억·5.4억)이 어떤 데이터와 가정에서 출발해 어떤 계산을 거쳐 나왔는지 순서대로 보여 줘요. 모든 금액은 팀 시뮬레이션·가정에 따른 추정치예요.',
   async render(body){
     const top=`<div class="c-bb-top">${[

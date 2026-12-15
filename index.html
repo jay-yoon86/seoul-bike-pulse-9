@@ -107,7 +107,8 @@ small{color:var(--c-faint);font-size:11px}
 .c-kpis.c-mini .c-kpi{padding:10px 14px}.c-kpis.c-mini .c-kpi-val{font-size:20px}
 .c-kpi{background:#fff;border:1px solid var(--c-line);border-radius:10px;padding:14px 16px;min-width:0;position:relative}
 .c-kpi.ok{border-top:3px solid var(--c-good)}.c-kpi.no{border-top:3px solid var(--c-bad)}
-.c-kpi-label{font-size:12px;color:var(--c-sub);display:flex;gap:6px;align-items:center}
+.c-kpi-label{font-size:12px;color:var(--c-sub);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.c-kq{flex-basis:100%;color:var(--c-faint);font-size:11.5px}
 .c-kid{font-size:10px;font-weight:700;color:#fff;background:#41536b;border-radius:4px;padding:0 5px}
 .c-kpi-val{font-size:26px;font-weight:700;letter-spacing:-.03em;margin:4px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-kpi-sub{font-size:12px;color:var(--c-faint);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -1836,9 +1837,10 @@ register('ops-status',{group:'PERFORMANCE',title:'KPI 현황',icon:'▦',scopes:
         <small>${bMonth?'측정 기간이 속한 달의 2025년 값 · 계절 영향을 줄여요 (측정 기간 포함)':'2025년 1년 전체 값'}</small></div>
       <div><span>목표</span><b>기준선 × (1 − 감축률)</b><small>K1·K2 −20% · K3·K4 −10% (팀 합의 전 제안값) · 측정값이 목표 이하면 달성</small></div></div>`;
     const lostDay=x=>x.lost/x.days;
+    const KQ={peakzero:'얼마나 자주 없었나',lost:'그래서 몇 건을 놓쳤나',unrec:'없어진 뒤 얼마나 빨리 채웠나',noalt:'없을 때 근처에 대안이 있었나'};
     const kc=(id,label,keyM,cur,prev,base,fmtv,isPct)=>{
       const target=base*(1-TARGET[keyM]),ok=cur<=target;
-      return `<div class="c-kpi ${ok?'ok':'no'}"><div class="c-kpi-label"><span class="c-kid">${id}</span>${tipText(esc(label),M[keyM].tip)}</div>
+      return `<div class="c-kpi ${ok?'ok':'no'}"><div class="c-kpi-label"><span class="c-kid">${id}</span>${tipText(esc(label),M[keyM].tip)}<span class="c-kq">${KQ[keyM]}</span></div>
         <div class="c-kpi-val">${tipText(fmtv(cur),label,'현재 '+fmtv(cur)+' · 목표 '+fmtv(target)+' ('+baseLbl+' '+fmtv(base)+' 대비 −'+TARGET[keyM]*100+'%). '+(ok?'목표를 달성 중이에요.':'목표까지 '+(isPct?((cur-target)*100).toFixed(1)+'%p':fmt(cur-target))+' 남았어요.'))}</div>
         ${progress(cur,target,base,{baseName:baseLbl+' 기준'})}
         <div class="c-kpi-goal">목표 <b>${fmtv(target)}</b> · 기준선 ${fmtv(base)} <i>(−${TARGET[keyM]*100}%)</i></div>

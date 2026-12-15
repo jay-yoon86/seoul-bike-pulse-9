@@ -130,9 +130,10 @@ register('ops-status',{group:'PERFORMANCE',title:'KPI 현황',icon:'▦',scopes:
         <small>${bMonth?'측정 기간이 속한 달의 2025년 값 · 계절 영향을 줄여요 (측정 기간 포함)':'2025년 1년 전체 값'}</small></div>
       <div><span>목표</span><b>기준선 × (1 − 감축률)</b><small>K1·K2 −20% · K3·K4 −10% (팀 합의 전 제안값) · 측정값이 목표 이하면 달성</small></div></div>`;
     const lostDay=x=>x.lost/x.days;
+    const KQ={peakzero:'얼마나 자주 없었나',lost:'그래서 몇 건을 놓쳤나',unrec:'없어진 뒤 얼마나 빨리 채웠나',noalt:'없을 때 근처에 대안이 있었나'};
     const kc=(id,label,keyM,cur,prev,base,fmtv,isPct)=>{
       const target=base*(1-TARGET[keyM]),ok=cur<=target;
-      return `<div class="c-kpi ${ok?'ok':'no'}"><div class="c-kpi-label"><span class="c-kid">${id}</span>${tipText(esc(label),M[keyM].tip)}</div>
+      return `<div class="c-kpi ${ok?'ok':'no'}"><div class="c-kpi-label"><span class="c-kid">${id}</span>${tipText(esc(label),M[keyM].tip)}<span class="c-kq">${KQ[keyM]}</span></div>
         <div class="c-kpi-val">${tipText(fmtv(cur),label,'현재 '+fmtv(cur)+' · 목표 '+fmtv(target)+' ('+baseLbl+' '+fmtv(base)+' 대비 −'+TARGET[keyM]*100+'%). '+(ok?'목표를 달성 중이에요.':'목표까지 '+(isPct?((cur-target)*100).toFixed(1)+'%p':fmt(cur-target))+' 남았어요.'))}</div>
         ${progress(cur,target,base,{baseName:baseLbl+' 기준'})}
         <div class="c-kpi-goal">목표 <b>${fmtv(target)}</b> · 기준선 ${fmtv(base)} <i>(−${TARGET[keyM]*100}%)</i></div>

@@ -2,7 +2,7 @@
  * 9조 운영 콘솔 — 메뉴 구성 · 대화형 어시스턴트 · 시작
  * ============================================================ */
 MENU.push(
-  {group:'PERFORMANCE',label:'성과 관리',items:['ops-status']},   // 목표 대비 달성도: 운영·매출 양쪽 성과를 보는 그룹
+  {group:'PERFORMANCE',label:'성과 관리',items:['ops-status','biz-basis']},   // 목표 대비 달성도: 운영·매출 양쪽 성과를 보는 그룹
   {group:'OPERATION',label:'운영',items:['ops-tower','ops-control','ops-hubdx','ops-rebal','ops-return','ops-crew','ops-corp'],
    subs:[{label:'운영 관제',items:['ops-tower','ops-control','ops-hubdx']},
               {label:'운영 리소스 개선',items:['ops-rebal','ops-return','ops-crew']},   // 기존 원가(트럭·인력) 절감
@@ -19,6 +19,7 @@ const PURPOSE={
   'ops-return':['출퇴근 시간대 반납 쏠림(반납 막힘 연 약 350만 회, 팀 시뮬레이션)이 특정 대여소에 집중되어, 이를 해소하기 위한 트럭 재배치 수요가 반복적으로 발생함.','앱 추천과 반납 포인트(건당 150원)로 쏠림 반납을 인근 부족 대여소로 분산하여, 트럭 재배치 물량과 무재고 시간을 동시에 감축함.'],
   'ops-crew':['이용 수요는 계절·날씨에 따라 월별 최대 2.4배까지 변동하나, 재배치 인력은 연중 고정 운영되어 비수기 인건비 낭비가 발생함.','요일·날씨 유형별 권장 인원 기준을 수립하여 동절기·악천후 시 인력을 감축하고, 감축분은 시민 반납 경로 유도로 보완하여 인건비를 절감함.'],
   'ops-corp':['비용 절감만으로는 적자 해소에 한계가 있어, 기존 인프라를 활용한 반복 계약형 신규 수입원 확보가 필요함.','셔틀 정류장 인근 대여소의 출근 반납 여유·퇴근 대여 여유를 근거로 적정 발급 규모를 산정하여, 기업권 계약(기준 시나리오 연 5.4억 원, 순효과 약 +1억 원)을 체결함.'],
+  'biz-basis':['사업 아이디어 금액(21.7억·17억·23.4억·5.4억)은 서로 계산 기준이 달라 콘솔 화면에 표로만 두면 어떻게 나왔는지 읽기 어려움.','출발 데이터 → 단계별 계산 → 결과 → 가정·범위·출처 순서로 사업별 산정 흐름을 보여 주어, 보고 대상자가 금액의 근거를 스스로 따라가 확인하도록 함.'],
   'ops-status':['원가 절감과 신규 매출 과제가 실제 성과로 이어지는지, 그 과정에서 서비스 품질(빌릴 수 있었나)이 떨어지지 않는지를 함께 점검할 필요가 있음.','서비스 KPI 4종(K1·K2 20%, K3·K4 10% 감축, 2025년 대비)의 달성 여부와 사업 성과 지표(트럭 재배치 물량·재배치 작업량·기업 통근권 발급 규모)를 일 단위로 관리하고, 기대 효과를 정량적으로 보고함.'],
   'an-rides':['대여·반납의 시간·장소별 분포는 반납 유도 및 기업권 사업의 대상과 운영 시간대를 결정하는 기초 자료임.','쏠림이 발생하는 시간대와 대여소를 식별하여, 운영(Operation) 과제의 대상 선정 근거를 제공함.'],
   'an-stock':['정시 무재고(0대)는 시민 이용 불편과 대여 손실의 직접적 원인으로, 재배치 수요를 나타내는 핵심 지표임.','무재고가 반복되는 시간·장소를 규명하여, 트럭 재배치의 우선순위 산정 근거를 제공함.'],
@@ -95,6 +96,8 @@ function assistantMount(){
     g.onpointermove=m=>setSize(w0+x0-m.clientX,h0+y0-m.clientY);
     g.onpointerup=g.onpointercancel=()=>{g.onpointermove=g.onpointerup=g.onpointercancel=null;document.body.classList.remove('c-ai-resizing');setSize(P.offsetWidth,P.offsetHeight,true)}};
   $('aiClose').onclick=()=>toggle(false);
+  // 화면 곳곳의 '어시스턴트에 묻기' 버튼: 창을 열고 준비된 질문을 바로 보낸다
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-ask]');if(!b||b.closest('#aiPanel'))return;e.preventDefault();if(!AS.open)toggle(true);if(!AS.busy)ask(b.dataset.aiAsk)});
   $('aiSet').onclick=()=>{$('aiSetBox').hidden=!$('aiSetBox').hidden;$('aiKey').value=key();try{$('aiKeyKeep').checked=!!localStorage.getItem('jkAiKey')}catch(e){}};
   $('aiKeySave').onclick=()=>{const v=$('aiKey').value.trim(),keep=$('aiKeyKeep').checked;
     try{sessionStorage.removeItem('jkAiKey');localStorage.removeItem('jkAiKey');if(v)(keep?localStorage:sessionStorage).setItem('jkAiKey',v)}catch(e){}
@@ -112,7 +115,7 @@ function sugg(){
   const ctl=['재고 경보 기준이 뭐야?'];
   const byPage={home:['이 콘솔은 누가 어떻게 써?'],'ops-status':['KPI 목표는 어떻게 정했어?'],'ops-tower':ctl,'ops-control':ctl,'ops-hubdx':ctl,
     'ops-rebal':['트럭 재배치 절감액은 어떻게 나왔어?'],'ops-return':['반납 포인트 150원은 왜 그 금액이야?','반납 유도 어디부터 해?'],
-    'ops-crew':['날씨별 인력 조정은 어떤 원리야?'],'ops-corp':['기업 통근권 수익 근거가 뭐야?'],'an-access':['500m 대체 불가율이 뭐야?'],'an-stock':['피크 무재고율이 뭐야?']};
+    'ops-crew':['날씨별 인력 조정은 어떤 원리야?'],'ops-corp':['기업 통근권 수익 근거가 뭐야?'],'an-access':['500m 대체 불가율이 뭐야?'],'an-stock':['피크 무재고율이 뭐야?'],'biz-basis':['21.7억과 17억은 뭐가 달라?','23.4억은 어떻게 계산했어?','기업 통근권 순효과 +1억은 어떻게 나와?']};
   $('aiSugg').innerHTML=[...new Set([...(byPage[S.page]||[]),...base])].slice(0,4).map(t=>`<button>${esc(t)}</button>`).join('');
 }
 function say(role,html){
@@ -283,6 +286,7 @@ async function aiSystem(q){
   const ctx={화면:PAGES[S.page].title,화면설명:PAGES[S.page].desc||'',범위:scopeName(),측정기간:periodLabel(),
     KPI:{K1_피크무재고율:goal('peakzero',x=>x.peakzero),K2_손실대여_하루평균:goal('lost',x=>Math.round(x.lost/x.days)),K3_1시간내미회복률:goal('unrec',x=>x.unrec),K4_500m대체불가율:goal('noalt',x=>x.noalt),대여:Math.round(k.rent)},
     금액기준:'21.7억=트럭 재배치 절감 총액(반납 유도 보고서, 인건비 14.5억+차량비 7.2억), 23.4억=따릉이 밸런스 통합 순이익(비용 차감 후), 17억=반납 유도 서울시 순절감, 기업권 5.4억=계약 금액이고 순효과는 약 +1억. 서로 기준이 다르니 섞지 말고 구분해서 말해.',
+    산정기준:BIZ_BASIS.map(b=>b.name+' ('+b.result+'): '+b.stages.map(st=>st.title+' = '+(st.start?st.start+'억에서 시작, ':'')+st.steps.map(x=>x[0]+' '+x[1]+' → '+fmtEok(x[2])).join(', ')+' ⇒ '+st.total[0]+' '+(st.total[2]?st.total[2]+'(보고서 표기, 단계 합계 '+st.total[1].toFixed(1)+'억)':st.total[1].toFixed(1)+'억')).join(' / ')+'. 가정: '+b.assume.join('; ')+'. 범위: '+b.range+'. 출처: '+b.src),
     판정규칙:'측정값이 목표 이하이면 달성. 목표=2025 연간 기준선×(1−감축률), K1·K2 −20%, K3·K4 −10%(팀 합의 전 제안값). 데이터는 2025년 1년뿐.',
     메뉴:Object.fromEntries(Object.entries(PAGES).filter(([id])=>id!=='ops-priority').map(([id,p])=>[p.title,p.desc||''])),
     지표정의:Object.fromEntries(Object.values(M).map(m=>m.tip.split('|'))),

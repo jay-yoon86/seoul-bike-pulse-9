@@ -143,6 +143,7 @@ register('ops-status',{group:'PERFORMANCE',title:'KPI 현황',icon:'▦',scopes:
       ${kc('K2','손실 대여 / 일','lost',lostDay(k),kp?lostDay(kp):null,lostDay(kb),v=>fmt(v)+'건',false)}
       ${kc('K3','1시간 내 미회복률','unrec',k.unrec,kp?.unrec,kb.unrec,v=>pct(v),true)}
       ${kc('K4','500m 대체 불가율','noalt',k.noalt,kp?.noalt,kb.noalt,v=>pct(v),true)}</div>
+      <h3 class="c-sec">${tipText('참고 지표 · KPI 해석용','참고 지표|목표가 걸린 KPI가 아니라, 위 KPI 숫자를 읽을 때 함께 보는 배경 지표예요. 대여·반납은 이용 규모(이용이 늘거나 줄어서 KPI가 바뀐 건지), 일평균 대여는 연간 평균 대비 계절 영향, 0대율(전 시간)은 하루 24시간 기준이라 평일 출퇴근만 보는 K1과 비교해 문제가 피크에만 있는지 보여줘요.')}<small>이용 규모 · 계절 영향 · 전 시간 0대율 · 목표 없음</small></h3>
       <div class="c-kpis c-mini">
       ${card('대여',compact(k.rent),{delta:kp?delta(k.rent,kp.rent):''})}
       ${card('반납',compact(k.ret),{delta:kp?delta(k.ret,kp.ret):''})}

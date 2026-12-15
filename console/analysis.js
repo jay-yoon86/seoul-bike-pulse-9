@@ -19,6 +19,9 @@ function gv(key,a,per=1){
   if(key==='peakzero')return ratio(a[1],a[0]);
   const v=M[key].val(a);return M[key].count&&fin(v)?v/per:v;
 }
+// 표의 고정 열 중 고른 지표와 같은 값은 한 번만 보이게 뺀다 (예: 대여 지표 + 대여 열)
+const SAME_COL={rent:'대여',ret:'반납',zero:'0대율',noalt:'500m 대체 불가'};
+const extraCols=(key,cols)=>cols.filter(([h])=>h!==SAME_COL[key]);
 const hfOf=key=>key==='peakzero'?PEAK:null;
 const WGROUP=[['평상시',[1]],['비',[6,7,8]],['눈·기타 강수',[3,4]],['강수 후 2시간',[5]],['저온 0℃ 이하',[0]],['고온 32℃ 이상',[9]]];
 const wgroupOf=t=>{const w=overviewData.weather[t][0];return WGROUP.findIndex(g=>g[1].includes(w))};
@@ -82,11 +85,12 @@ async function attrWhen(key){
     const grid=Array.from({length:7},(_,d)=>Array.from({length:24},(_,h)=>gv(key,cells[d*24+h],cnt[d]||1)));
     heat=panel('요일 × 시간',heatGrid(grid,{fmtv:m.isPct?v=>pct(v,0):v=>fmt1(v),label:m.label}),{tip:'요일 × 시간|진할수록 값이 커요. 칸에 마우스를 올리면 값이 보여요.'});
   }
+  const dCols=extraCols(key,[['대여',x=>fmt(x[4])],['반납',x=>fmt(x[5])],['0대율',x=>pct(ratio(x[1],x[0]))]]);
   const rows=JKP.days().slice(-62).reverse().map(d=>{
     const a=agg(src,d,d,hf),w=dayWeather(d),all=hf?agg(src,d,d):a;
-    return [`${hDates[d]} <small>${DOW[dowOf(d)]}</small>`,f(gv(key,a)),fmt(all[4]),fmt(all[5]),pct(ratio(all[1],all[0])),fin(w.temp)?w.temp.toFixed(1)+'℃':'—',w.mm?w.mm.toFixed(1)+'mm':'—'];
+    return [`${hDates[d]} <small>${DOW[dowOf(d)]}</small>`,f(gv(key,a)),...dCols.map(([,fn])=>fn(all)),fin(w.temp)?w.temp.toFixed(1)+'℃':'—',w.mm?w.mm.toFixed(1)+'mm':'—'];
   });
-  const table=panel('일자별 값'+(JKP.len>62?' (최근 62일)':''),dataTable(['날짜',esc(m.label),'대여','반납','0대율','평균 기온','강수량'],rows,{numeric:[false,true,true,true,true,true,true]}));
+  const table=panel('일자별 값'+(JKP.len>62?' (최근 62일)':''),dataTable(['날짜',esc(m.label),...dCols.map(([h])=>h),'평균 기온','강수량'],rows,{numeric:[false,...Array(dCols.length+3).fill(true)]}));
   return strip+`<div class="c-grid2">${trend}${hourly}</div>`+(heat?`<div class="c-grid2">${heat}${table}</div>`:table);
 }
 
@@ -129,11 +133,12 @@ async function attrWhere(key){
   const st=await stationValues(key,d0,d1);
   const sorted=[...st].sort((a,b)=>(b.value??-1e18)-(a.value??-1e18));
   const map=dotMap(st.map(s=>({lat:s.lat,lon:s.lon,value:s.value,label:s.label})),{fmtv:fv,label:m.label,outline:kind==='gu'?GU[S.gu]:null,goodDown:!!m.goodDown});
-  const rows=sorted.slice(0,40).map(s=>[esc(s.label)+(s.sub?` <small>${s.sub}</small>`:''),fv(s.value),fmt(s.a[4]),fmt(s.a[5]),pct(ratio(s.a[1],s.a[0])),pct(M.noalt.val(s.a))]);
+  const sCols=extraCols(key,[['대여',x=>fmt(x[4])],['반납',x=>fmt(x[5])],['0대율',x=>pct(ratio(x[1],x[0]))],['500m 대체 불가',x=>pct(M.noalt.val(x))]]);
+  const rows=sorted.slice(0,40).map(s=>[esc(s.label)+(s.sub?` <small>${s.sub}</small>`:''),fv(s.value),...sCols.map(([,fn])=>fn(s.a))]);
   return `<div class="c-kpis">${card('대여소 수',fmt(st.length)+'곳',{sub:scopeName()})}${card(m.label+' 최고',fv(sorted[0]?.value),{sub:sorted[0]?.label||''})}${card('중앙값',fv(median(st.map(s=>s.value))),{tip:'중앙값|대여소를 값 순으로 세웠을 때 가운데 값이에요.'})}</div>
     <div class="c-grid2">${panel('대여소 지도',map,{tip:'대여소 지도|점 하나가 대여소 하나예요. 색이 진하고 클수록 값이 커요. 마우스를 올리면 이름과 값이 보여요.'})}
     ${panel('대여소 순위 TOP 15',rankBars(sorted.map(s=>({label:s.label,sub:s.sub,value:s.value})),{fmtv:fv,signed:m.signed,color:m.goodDown?COL.bad:COL.a}))}</div>
-    <div class="c-grid2">${panel('대여소 상세 (상위 40곳)',dataTable(['대여소',esc(m.label),'대여','반납','0대율','500m 대체 불가'],rows,{numeric:[false,1,1,1,1,1]}))}${peerPanel}</div>`;
+    <div class="c-grid2">${panel('대여소 상세 (상위 40곳)',dataTable(['대여소',esc(m.label),...sCols.map(([h])=>h)],rows,{numeric:[false,1,...sCols.map(()=>1)]}))}${peerPanel}</div>`;
 }
 const median=arr=>{const a=arr.filter(fin).sort((x,y)=>x-y);return a.length?(a[(a.length-1)>>1]+a[a.length>>1])/2:null};
 

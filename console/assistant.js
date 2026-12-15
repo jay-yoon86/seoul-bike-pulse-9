@@ -60,8 +60,9 @@ function assistantMount(){
         <use href="#aiBlob" class="rim"/></svg>
     </button>
     <section class="c-ai-panel" id="aiPanel" role="dialog" aria-label="운영 어시스턴트" hidden>
+      <div class="c-ai-grip" id="aiGrip" title="끌어서 창 크기 조절 · 두 번 누르면 원래 크기"></div>
       <header><div><b>운영 어시스턴트</b><span id="aiMode"></span><span id="aiQuota" class="c-ai-quota"></span></div>
-        <div><button class="c-ai-x" id="aiSet" aria-label="설정" title="LLM 연결 설정">⚙</button><button class="c-ai-x" id="aiClose" aria-label="닫기">✕</button></div></header>
+        <div><button class="c-ai-x" id="aiBig" aria-label="창 크게" title="창 크게 / 원래 크기">⤢</button><button class="c-ai-x" id="aiSet" aria-label="설정" title="LLM 연결 설정">⚙</button><button class="c-ai-x" id="aiClose" aria-label="닫기">✕</button></div></header>
       <div class="c-ai-set" id="aiSetBox" hidden>
         <label>개인 Claude API 키 (선택)<input type="password" id="aiKey" placeholder="sk-ant-api…" autocomplete="off"></label>
         <label class="c-ai-remember"><input type="checkbox" id="aiKeyKeep"> 이 브라우저에 기억 (공용 PC에서는 끄기)</label>
@@ -80,6 +81,19 @@ function assistantMount(){
   const mode=()=>{tierSync();$('aiMode').textContent=key()?'Claude Opus 5.5 · 내 API 키':AI_PROXY?'Gemini · 팀 공용 연결':'내장 응답 · 콘솔 데이터 기반';aiQuota()};
   const toggle=o=>{AS.open=o;$('aiPanel').hidden=!o;$('aiFab').setAttribute('aria-expanded',String(o));document.body.classList.toggle('c-ai-on',o);if(o){mode();if(!AS.history.length)greet();$('aiInput').focus()}};
   $('aiFab').onclick=()=>toggle(!AS.open);
+  // 창 크기 조절: 왼쪽 위 모서리를 끌거나 ⤢ 버튼. 크기는 이 브라우저에 기억한다(좁은 화면에서는 꺼 둔다).
+  const P=$('aiPanel'),small=()=>matchMedia('(max-width:560px)').matches;
+  const fit=(w,h)=>[Math.round(Math.min(Math.max(w,320),innerWidth-44)),Math.round(Math.min(Math.max(h,360),innerHeight-120))];
+  const setSize=(w,h,keep)=>{if(w==null||small()){P.style.width=P.style.height='';$('aiBig').setAttribute('aria-label','창 크게');if(keep)try{localStorage.removeItem('jkAiSize')}catch(e){}return}
+    [w,h]=fit(w,h);P.style.width=w+'px';P.style.height=h+'px';$('aiBig').setAttribute('aria-label','원래 크기');if(keep)try{localStorage.setItem('jkAiSize',w+'x'+h)}catch(e){}};
+  try{const m=/^(\d+)x(\d+)$/.exec(localStorage.getItem('jkAiSize')||'');if(m)setSize(+m[1],+m[2])}catch(e){}
+  addEventListener('resize',()=>{if(P.style.width)setSize(P.offsetWidth,P.offsetHeight);else setSize(null)});
+  $('aiBig').onclick=()=>P.style.width?setSize(null,null,true):setSize(Math.min(720,innerWidth*.6),innerHeight-140,true);
+  $('aiGrip').ondblclick=()=>setSize(null,null,true);
+  $('aiGrip').onpointerdown=e=>{if(small())return;e.preventDefault();const g=e.currentTarget,x0=e.clientX,y0=e.clientY,w0=P.offsetWidth,h0=P.offsetHeight;
+    g.setPointerCapture(e.pointerId);document.body.classList.add('c-ai-resizing');
+    g.onpointermove=m=>setSize(w0+x0-m.clientX,h0+y0-m.clientY);
+    g.onpointerup=g.onpointercancel=()=>{g.onpointermove=g.onpointerup=g.onpointercancel=null;document.body.classList.remove('c-ai-resizing');setSize(P.offsetWidth,P.offsetHeight,true)}};
   $('aiClose').onclick=()=>toggle(false);
   $('aiSet').onclick=()=>{$('aiSetBox').hidden=!$('aiSetBox').hidden;$('aiKey').value=key();try{$('aiKeyKeep').checked=!!localStorage.getItem('jkAiKey')}catch(e){}};
   $('aiKeySave').onclick=()=>{const v=$('aiKey').value.trim(),keep=$('aiKeyKeep').checked;

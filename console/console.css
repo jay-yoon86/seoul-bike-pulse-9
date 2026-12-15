@@ -391,3 +391,10 @@ a.c-rank-row:hover{background:var(--c-muted-bg)}
 .c-ai-srcs{margin-top:8px;padding-top:6px;border-top:1px dashed var(--c-line);line-height:1.6}.c-ai-srcs b{color:var(--c-sub)}
 .c-ai-caret{display:inline-block;width:7px;height:13px;margin-left:2px;vertical-align:-2px;background:var(--c-acc);animation:aiCaret .8s steps(1) infinite}
 @keyframes aiCaret{50%{opacity:0}}
+
+/* 어시스턴트 창 크기 조절: 왼쪽 위 모서리 손잡이 */
+.c-ai-panel{max-height:calc(100vh - 120px)}
+.c-ai-grip{position:absolute;left:0;top:0;width:18px;height:18px;cursor:nwse-resize;z-index:2;touch-action:none;border-top-left-radius:16px;background:linear-gradient(135deg,var(--c-neon) 0 22%,transparent 22% 34%,rgba(255,255,255,.55) 34% 44%,transparent 44%)}
+.c-ai-grip:hover{background:linear-gradient(135deg,var(--c-neon) 0 34%,transparent 34% 44%,#fff 44% 54%,transparent 54%)}
+body.c-ai-resizing{user-select:none;cursor:nwse-resize}
+@media (max-width:560px){.c-ai-grip,#aiBig{display:none}}

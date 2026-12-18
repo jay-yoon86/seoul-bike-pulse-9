@@ -1776,31 +1776,32 @@ register('home',{title:'서비스 개요',scopes:[],
     const k=await kpiSet('gu:0',JKP.from,JKP.to),pv=JKP.prev,kp=pv?await kpiSet('gu:0',pv.from,pv.to):null;
     const an=MENU.find(g=>g.group==='ANALYSIS').items,op=MENU.find(g=>g.group==='OPERATION').items;
     const link=id=>`<a class="c-flow-item" href="${hashFor({page:id,tab:null})}"><span>${icon(id)}</span>${esc(PAGES[id].title)}</a>`;
+    // 최종 발표자료(9조, 따릉이 적자 1년에 23억 줄이는 방법) 기준: 세 가지 재배치로 비용 23.4억 절감. 기업권은 최종 발표에서 빠짐
     const ideas=[
-      ['따릉이 밸런스','+23.4억','연 순이익 (추정)','밸런스 통합서비스 보고서 기준: 반납 유도·거치대 재배치·날씨 기반 인력 운영을 묶고 비용을 뺀 통합 순이익 추정치예요. 트럭 재배치 절감 총액 21.7억(반납 유도 보고서)과는 기준이 달라요.','ops-rebal'],
-      ['반납 유도 포인트','연 17억','서울시 순절감 (추정)','반납 유도 보고서 기준: 재배치 절감 21.7억 − 앱 3억 − 포인트 1.8억. 반응률 35% 가정이에요.','ops-return'],
-      ['기업권 통근복지','연 5.4억','계약금액 · 순효과 약 +1억','기업권 사업 제안서 기준(20개 기업×500명, 관리형 100%) 연간 계약금액 가정치예요. 수지 +2.4억 − 혼잡비용 1.4억 = 순효과 약 +1억(발표 스토리라인 기준). 실제 계약 실적이 아니에요.','ops-corp']];
+      ['따릉이 밸런스 (최종 제안)','연 23.4억','비용 절감 · 2025년 적자 176억의 약 13%','최종 발표자료 기준(기본 시나리오): 재배치 인건비 12.7억 + 차량비 6.3억 + 인력 재배치 6.5억 + 요금 수입 0.3억 − 인센티브 1.7억 − 앱 유지·운영 0.8억. 투자 11억(앱 5억 + 거치대 이전 6.1억)은 약 6개월이면 회수해요. 시민 반응률 35%·단가·인건비는 가정이라 시범에서 실측해요.','biz-basis'],
+      ['①② 자전거·대여소 재배치','연 19억','트럭 이동 약 32만 번 감소','최종 발표자료 기준: 앱이 빈 대여소를 안내하고 반납 시 150원 적립(출퇴근 6시간·넘침 상위 220곳부터), 안 쓰는 칸 2,023칸을 붐비는 곳으로 이전. 트럭 이동이 줄어 재배치 인건비 12.7억 + 차량비 6.3억을 아껴요.','ops-return'],
+      ['③ 인력 재배치','연 6.5억','날씨·요일 맞춤 인력 (가정)','최종 발표자료 기준: 인건비 총액의 12.5%가 날씨 영향이고 그 절반을 조정한다는 가정이에요(인건비 총액 117억·조정 50%는 시범에서 확인).','ops-crew']];
     // 페인포인트: 원가절감의 가장 큰 몫인 트럭 재배치를 맨 앞에 둔다 (교수님 피드백)
     const pains=[
-      ['트럭 재배치 비용','21.7억','절감 가능 재배치 비용 / 연','반납 유도 보고서 기준 재배치 절감 추정(인건비 14.5억 + 차량비 7.2억)이에요. 따릉이 밸런스 통합 순이익 23.4억(비용 차감 후)과는 기준이 달라요. 원가 절감에서 가장 큰 몫이라 운영 메뉴 맨 앞에 뒀어요.','ops-rebal','트럭 재배치',true],
-      ['쏠림 현상','350만 회','반납 막힘 / 연 (빌리기 실패 340만)','대여소×시간 재고 시뮬레이션 기준(반납 유도 보고서). 출근 8시엔 반납 자리가, 퇴근 18시엔 자전거가 모자라요.','ops-return','반납 포인트'],
-      ['계절·날씨 수요 변동','2.4배','월별 이용 차이 · 비 오면 감소','밸런스 보고서 기준 월별 이용 차이 2.4배. 수요가 적은 겨울·비 오는 날은 인력을 줄이고, 시민 반납 유도로 보완해요.','ops-crew','날씨·계절별 인력 배치'],
-      ['신규 수익 부재','연 5.4억','기업권 계약 · 순효과 약 +1억','적자를 줄이는 것과 별개로 돈을 버는 방법: 기업 통근 복지 예산을 따릉이 수입으로. 기업권 제안서 가정치이고, 수지 +2.4억 − 혼잡비용 1.4억 = 순효과 약 +1억(발표 스토리라인 기준)예요.','ops-corp','기업 통근권']];
+      ['트럭 재배치 비용','19억','절감 가능 재배치 비용 / 연','최종 발표자료 기준: 자전거·대여소 재배치로 트럭 이동이 약 32만 번 줄어 재배치 인건비 12.7억 + 차량비 6.3억을 아껴요. 원가 절감에서 가장 큰 몫이라 운영 메뉴 맨 앞에 뒀어요.','ops-rebal','트럭 재배치',true],
+      ['쏠림 현상','349만 회','넘침 / 연 (못 탐 339만)','재고 시뮬레이션 기준. 넘침의 45%가 출퇴근 6시간에 몰리고, 넘침 상위 220곳이 전체 넘침의 35%예요.','ops-return','반납 포인트'],
+      ['거치대 칸 불균형','14배','칸당 하루 이용 · 상위 10% vs 하위 20%','칸 하나가 하루에 쓰이는 횟수가 상위 10% 대여소 9.5번, 하위 20% 0.7번이에요. 하위 20%의 칸 30%(2,023칸)를 붐비는 상위 280곳으로 옮기는 게 대여소 재배치예요.','an-stock','재고·무재고'],
+      ['계절·날씨 수요 변동','2.4배','월별 이용 차이 · 비 오면 −40%','이용은 겨울이 여름의 절반도 안 되고 비·눈 오는 날은 40% 줄어요. 날씨·요일로 필요 인원을 예측해 인력을 조정해요(연 6.5억, 가정).','ops-crew','날씨·계절별 인력 배치']];
     // 금액 산정 기준은 별도 화면(biz-basis)에서 흐름대로 읽게 하고, 여기서는 숫자 관계와 바로가기만 둔다
-    const basisHtml=`<section class="c-panel c-basis-jump"><div><b>금액은 어떻게 나왔나요?</b><p>${BIZ_BASIS.map(b=>`<span>${esc(b.name)} <em>${esc(b.result)}</em></span>`).join('')}</p></div>
-      <div class="c-basis-jump-btns"><a class="c-btn c-btn-primary" href="${hashFor({page:'biz-basis',tab:null})}">산정 흐름 보기 →</a><button class="c-btn" data-ai-ask="21.7억, 17억, 23.4억, 5.4억은 각각 어떻게 계산했어?">어시스턴트에 묻기</button></div></section>`;
+    const basisHtml=`<section class="c-panel c-basis-jump"><div><b>금액은 어떻게 나왔나요?</b><p><span>재배치 인건비 <em>12.7억</em></span><span>재배치 차량비 <em>6.3억</em></span><span>인력 재배치 <em>6.5억</em></span><span>요금 수입 <em>0.3억</em></span><span>인센티브 <em>−1.7억</em></span><span>앱 유지·운영 <em>−0.8억</em></span><span>합계 <em>연 23.4억</em></span></p></div>
+      <div class="c-basis-jump-btns"><a class="c-btn c-btn-primary" href="${hashFor({page:'biz-basis',tab:null})}">산정 흐름 보기 →</a><button class="c-btn" data-ai-ask="23.4억은 어떻게 계산했어?">어시스턴트에 묻기</button></div></section>`;
     body.innerHTML=`<div class="c-hero">
         <section class="c-hero-col bg"><span class="c-hero-tag">추진 배경</span><h3>운영 적자가 커지고 있어요</h3>
           <p class="c-hero-big">127억 <i>→</i> 176억</p><p class="c-hero-sub">2024년 → 2025년 운영 적자 (보도 기준)</p>
           <ul><li>요금은 올리기 어렵고</li><li>출퇴근 쏠림으로 트럭 재배치 비용이 계속 들어요</li></ul></section>
-        <section class="c-hero-col goal"><span class="c-hero-tag">목표</span><h3>비용은 줄이고, 수입은 만든다</h3>
-          <div class="c-hero-goals"><a href="${hashFor({page:'ops-rebal',tab:null})}"><em>① 원가 절감</em><b>연 21.7억</b><small>트럭 재배치 절감 총액 (추정)</small></a>
-          <a href="${hashFor({page:'ops-corp',tab:null})}"><em>② 신규 수익</em><b>연 5.4억</b><small>기업 통근권 계약 · 순효과 약 +1억</small></a></div>
-          <p class="c-hero-sub">금액은 팀 시뮬레이션·가정에 따른 추정치예요. 21.7억은 트럭 재배치 절감 총액, 따릉이 밸런스 통합 순이익(비용 차감 후)은 23.4억으로 기준이 달라요.</p></section>
+        <section class="c-hero-col goal"><span class="c-hero-tag">목표</span><h3>비용을 1년에 23.4억 줄인다</h3>
+          <div class="c-hero-goals"><a href="${hashFor({page:'ops-rebal',tab:null})}"><em>①② 자전거·대여소 재배치</em><b>연 19억</b><small>트럭 이동 약 32만 번 감소</small></a>
+          <a href="${hashFor({page:'ops-crew',tab:null})}"><em>③ 인력 재배치</em><b>연 6.5억</b><small>날씨·요일 맞춤 인력 (가정)</small></a></div>
+          <p class="c-hero-sub">인센티브·앱 운영비 약 2억을 빼면 연 23.4억, 2025년 적자 176억의 약 13%예요. 투자 11억은 약 6개월이면 회수해요. 시민 반응률 35%·단가·인건비는 가정이라 시범에서 실측해요.</p></section>
         <section class="c-hero-col who"><span class="c-hero-tag">사용 대상</span><h3>따릉이 운영팀</h3>
           <ul class="c-hero-roles"><li><b>운영팀장</b><span>적자 축소 효과·KPI 확인, 보고·의사결정</span><a href="${hashFor({page:'ops-status',tab:null})}">성과 관리 →</a></li>
           <li><b>관제·재배치 담당</b><span>재고 위험 확인, 트럭 작업 지시 (매일)</span><a href="${hashFor({page:'ops-control',tab:null})}">운영 관제 →</a></li>
-          <li><b>사업 담당</b><span>반납 포인트·기업권 운영과 리포트</span><a href="${hashFor({page:'ops-corp',tab:null})}">기업 통근권 →</a></li></ul></section></div>
+          <li><b>사업 담당</b><span>반납 안내·인력 배치 운영과 리포트</span><a href="${hashFor({page:'ops-return',tab:null})}">반납 포인트 →</a></li></ul></section></div>
       <div class="c-pains">${pains.map(([t,v,s,tip,p,l,first])=>`<a class="c-pain ${first?'first':''}" href="${hashFor({page:p,tab:null})}">${first?'<em>원가 절감 1순위</em>':''}<span>${esc(t)}</span><b class="c-tipable" ${tipAttr(t,tip)}>${esc(v)}</b><span>${esc(s)}</span><small>${esc(l)} →</small></a>`).join('')}</div>
       <div class="c-kpis">
         ${card('서울 대여',compact(k.rent),{sub:periodLabel(),delta:kp?delta(k.rent,kp.rent):''})}
@@ -1810,7 +1811,7 @@ register('home',{title:'서비스 개요',scopes:[],
       <div class="c-flow">
         <section class="c-flow-col"><div class="c-flow-head"><b>ANALYSIS</b>${tipText('데이터','ANALYSIS|따릉이 원천 데이터를 속성별(대여·반납, 재고, 회복, 대체 접근성, 이동, 기상)로 보는 영역이에요. 사업 아이디어의 근거가 여기서 나왔어요.')}</div>${an.map(link).join('')}</section>
         <div class="c-flow-arrow" aria-hidden="true">→</div>
-        <section class="c-flow-col"><div class="c-flow-head"><b>BUSINESS</b>${tipText('사업 아이디어','사업 아이디어|9조 사업화 팀이 분석 데이터로 도출한 3가지 사업이에요. 숫자를 누르면 근거를 볼 수 있어요.')}</div>
+        <section class="c-flow-col"><div class="c-flow-head"><b>BUSINESS</b>${tipText('사업 아이디어','사업 아이디어|9조 최종 제안: 분석 데이터로 도출한 세 가지 재배치(자전거·대여소·인력)로 비용을 연 23.4억 줄여요. 숫자에 마우스를 올리면 근거가 보여요.')}</div>
           ${ideas.map(([t,v,s,tip,p])=>`<a class="c-idea" href="${hashFor({page:p,tab:null})}"><span>${esc(t)}</span><b class="c-tipable" ${tipAttr(t,tip)}>${esc(v)}</b><small>${esc(s)}</small></a>`).join('')}</section>
         <div class="c-flow-arrow" aria-hidden="true">→</div>
         <section class="c-flow-col"><div class="c-flow-head"><b>OPERATION</b>${tipText('운영','OPERATION|따릉이 운영팀이 매일 쓰는 화면이에요. 원가 절감 효과가 큰 순서(트럭 재배치 → 반납 유도 → 인력 → 기업권)로 놓았고, 표마다 오른쪽에 볼 점과 할 일을 정리했어요.')}</div>${op.map(link).join('')}</section>

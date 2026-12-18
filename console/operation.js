@@ -199,7 +199,7 @@ register('ops-status',{group:'PERFORMANCE',title:'KPI 현황',icon:'▦',scopes:
     const scenPanel=withAction(panel('목표 달성 시 기대 효과 · 3 시나리오 ('+scopeName()+', 연간)',
       `<div class="c-chips">${tipText('건당 요금','건당 요금 가정|1시간 이용권 1회 1,000원 기준이에요. 정기권 이용자는 추가 매출이 없을 수 있어 수익 목표가 아니라 규모 환산이에요.')}${[1000,1500,2000].map(f=>`<button data-fare="${f}" class="${fare===f?'on':''}">${fmt(f)}원</button>`).join('')}</div>`+
       dataTable(['시나리오','손실 대여 감소','되찾는 대여 (연)','하루 평균','금액 환산 (연)','피크 무재고율'],scen,{numeric:[0,1,1,1,1,1]}),
-      {tip:'산식|되찾는 대여 = 2025 연간 손실 대여(K2) × 감소율. 금액 = 되찾는 대여 × 건당 요금. 트럭 운행비 절감은 차량 기록이 없어 금액에 넣지 않았어요(팀 추정 연 21.7억은 서비스 개요 참고).'}),[
+      {tip:'산식|되찾는 대여 = 2025 연간 손실 대여(K2) × 감소율. 금액 = 되찾는 대여 × 건당 요금. 트럭 운행비 절감은 차량 기록이 없어 금액에 넣지 않았어요(재배치 인건비·차량비 절감 연 19억은 금액 산정 기준 참고).'}),[
       {type:'focus',t:'기본 시나리오 = K2 목표(−20%)',d:`연 ${fmt(K2y*.2)}건을 되찾는 규모예요.`},
       {type:'action',t:'트럭 절감과 함께 보고',d:'되찾는 대여(이용자 가치) + 재배치 원가 절감(운영비)을 한 장에 묶어 팀장 보고에 써요.',href:hashFor({page:'home'}),link:'서비스 개요'}]);
     body.innerHTML=`<h3 class="c-sec">${tipText('서비스 KPI · 서비스 품질','서비스 KPI|필요할 때 자전거를 빌릴 수 있었는지를 재는 지표예요. 원가를 줄이는 동안 서비스 품질이 떨어지지 않는지 함께 봐요.')}<small>K1~K4 · ${baseLbl} 대비 목표(제안값)</small></h3>`+baseChips+kpis+bizKpis+`<div class="c-grid2">${trend}${hourPanel}</div>`+withAction(act,items)+scenPanel;
@@ -878,7 +878,7 @@ async function rebalSummary(alive){
     ${card('우선 보충 대여소',top.length+'곳',{sub:'피크 0대 상위',tip:'우선 보충 대여소|평일 출퇴근 피크에 0대였던 시간이 가장 많은 대여소예요.'})}</div>`;
   const list=rankBars(top.map(s=>({label:s.label,value:s.a[1],href:hashFor({page:'ops-control',tab:null,station:s.id})})),{fmtv:v=>fmt(v)+'시간',limit:5,color:COL.bad});
   const items=[
-    {type:'focus',t:'트럭 재배치가 원가 절감 1순위',d:'재배치 절감 가능 비용 연 21.7억(인건비 14.5억 + 차량비 7.2억, 팀 추정).'},
+    {type:'focus',t:'트럭 재배치가 원가 절감 1순위',d:'재배치 절감 가능 비용 연 19억(인건비 12.7억 + 차량비 6.3억, 트럭 이동 약 32만 번 감소, 최종 발표 기준). 인력 재배치 6.5억까지 합친 비용 절감은 연 23.4억이에요.'},
     top[0]&&{type:'action',t:`${esc(top[0].label)} 먼저 보충`,d:`피크 0대 ${fmt(top[0].a[1])}시간. 이름을 누르면 운영 관제 지도에서 주변 공급 후보를 볼 수 있어요.`},
     peakH&&{type:'action',t:`${Math.max(0,peakH.h-2)}시까지 배차 완료`,d:`0대율이 가장 높은 시간은 ${peakH.h}시(${pct(peakH.v)})예요. 그 2시간 전에 보충을 끝내요.`},
     {type:'action',t:'트럭 대신 시민 반납으로',d:'쏠림 대여소의 반납을 인근 부족 대여소로 돌리면 트럭 물량이 줄어요.',href:hashFor({page:'ops-return',tab:null}),link:'반납 포인트'}];

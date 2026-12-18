@@ -244,7 +244,13 @@ register('ops-rebal',{group:'OPERATION',title:'트럭 재배치',icon:'⌖',scop
     body.innerHTML=go2+'<div class="c-loading">요약을 계산하는 중…</div>';
     const html=await rebalSummary(alive);if(alive())body.innerHTML=go2+html;
   }});
-const refreshConsole=render;
+// 같은 화면을 다시 그릴 때(관제 시각 진행·시각 변경 등) 보던 스크롤 위치를 유지한다.
+// 다시 그리는 동안 본문 높이가 '불러오는 중'으로 줄면 브라우저가 맨 위로 올라가므로, 높이를 잠시 고정했다가 위치를 되돌린다.
+const refreshConsole=async()=>{
+  const b=$('cBody'),y=scrollY;
+  b.style.minHeight=b.offsetHeight+'px';
+  try{await render()}finally{b.style.minHeight='';if(Math.abs(scrollY-y)>1)scrollTo(0,y)}
+};
 // 운영 종합 현황의 일별 블록과 결정트리 파라미터를 한 번만 읽는다.
 const PulseOps=(()=>{
  let D, day, hour=7, horizon=1, chosen, mapMode='stock', points=[], picked, state, observer;
@@ -619,7 +625,7 @@ const PulseOps=(()=>{
   }
   function tick(){
    if(!current()||!root.isConnected)return;
-   if(document.hidden||!$('cPeriodPop').hidden||$('opMonitor').getBoundingClientRect().bottom<=0){
+   if(document.hidden||!$('cPeriodPop').hidden){   // 아래로 스크롤해 다른 표를 보고 있어도 자동 진행은 계속한다
     setRunning(false);return;
    }
    if(remaining===0){advance(day*24+hour+1);return}

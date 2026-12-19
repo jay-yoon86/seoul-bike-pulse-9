@@ -246,10 +246,22 @@ register('ops-rebal',{group:'OPERATION',title:'트럭 재배치',icon:'⌖',scop
   }});
 // 같은 화면을 다시 그릴 때(관제 시각 진행·시각 변경 등) 보던 스크롤 위치를 유지한다.
 // 다시 그리는 동안 본문 높이가 '불러오는 중'으로 줄면 브라우저가 맨 위로 올라가므로, 높이를 잠시 고정했다가 위치를 되돌린다.
+// 위쪽 표의 줄 수가 시각마다 달라지므로, 스크롤 숫자 대신 '보고 있던 패널'(예: 재배치 공급지 탐색)을 기준으로 같은 화면 위치에 되돌린다.
 const refreshConsole=async()=>{
-  const b=$('cBody'),y=scrollY;
+  const b=$('cBody'),y=scrollY,line=150;
+  let anchor=null,off=0,best=1e9;
+  b.querySelectorAll('[id]').forEach(el=>{
+    if(el.offsetHeight<120||getComputedStyle(el).position==='sticky')return;
+    const r=el.getBoundingClientRect();
+    if(r.bottom<=line||r.top>=innerHeight)return;
+    const d=Math.abs(r.top-line);if(d<best){best=d;anchor=el.id;off=r.top}
+  });
   b.style.minHeight=b.offsetHeight+'px';
-  try{await render()}finally{b.style.minHeight='';if(Math.abs(scrollY-y)>1)scrollTo(0,y)}
+  try{await render()}finally{
+    b.style.minHeight='';
+    const el=anchor&&document.getElementById(anchor);
+    if(el)scrollBy(0,el.getBoundingClientRect().top-off);else if(Math.abs(scrollY-y)>1)scrollTo(0,y);
+  }
 };
 // 운영 종합 현황의 일별 블록과 결정트리 파라미터를 한 번만 읽는다.
 const PulseOps=(()=>{

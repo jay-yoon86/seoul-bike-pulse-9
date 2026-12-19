@@ -2113,17 +2113,20 @@ register('ops-rebal',{group:'OPERATION',title:'트럭 재배치',icon:'⌖',scop
 // 위쪽 표의 줄 수가 시각마다 달라지므로, 스크롤 숫자 대신 '보고 있던 패널'(예: 재배치 공급지 탐색)을 기준으로 같은 화면 위치에 되돌린다.
 const refreshConsole=async()=>{
   const b=$('cBody'),y=scrollY,line=150;
-  let anchor=null,off=0,best=1e9;
-  b.querySelectorAll('[id]').forEach(el=>{
+  // 기준 패널: id가 있는 영역 또는 .c-panel(운영 종합 현황의 자치구 비교·우선 대응 등, id가 없으면 순번으로 찾음)
+  const pick=()=>[...b.querySelectorAll('[id], .c-panel')];
+  const keyOf=(el,list)=>el.id||'#'+list.filter(x=>!x.id).indexOf(el);
+  let anchor=null,off=0,best=1e9;const before=pick();
+  before.forEach(el=>{
     if(el.offsetHeight<120||getComputedStyle(el).position==='sticky')return;
     const r=el.getBoundingClientRect();
     if(r.bottom<=line||r.top>=innerHeight)return;
-    const d=Math.abs(r.top-line);if(d<best){best=d;anchor=el.id;off=r.top}
+    const d=Math.abs(r.top-line);if(d<best){best=d;anchor=keyOf(el,before);off=r.top}
   });
   b.style.minHeight=b.offsetHeight+'px';
   try{await render()}finally{
     b.style.minHeight='';
-    const el=anchor&&document.getElementById(anchor);
+    const after=pick(),el=!anchor?null:anchor[0]==='#'?after.filter(x=>!x.id)[+anchor.slice(1)]:document.getElementById(anchor);
     if(el)scrollBy(0,el.getBoundingClientRect().top-off);else if(Math.abs(scrollY-y)>1)scrollTo(0,y);
   }
 };
